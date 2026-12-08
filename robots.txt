@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-
-# Replace YOUR-DOMAIN-HERE with the live website domain before deployment.
-Sitemap: https://YOUR-DOMAIN-HERE/sitemap.xml
