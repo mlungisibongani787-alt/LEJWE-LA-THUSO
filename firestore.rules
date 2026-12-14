@@ -1,27 +1,40 @@
-rules_version = '2';
+rules_version = '2;
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function isMasterAdmin() { return signedIn() && request.auth.token.masterAdmin == true; }
+    function hasPermission(permission) { return signedIn() && request.auth.token.keys().hasAny(['permissions']) && request.auth.token.permissions.hasAny([permission]); }
+    function canReadAdminPosts() { return isMasterAdmin() || (signedIn() && request.auth.token.admin == true) || hasPermission('social.publish') || hasPermission('social.delete'); }
+    function canPublish() { return isMasterAdmin() || hasPermission('social.publish'); }
 
     match /socialPosts/{postId} {
-      allow read: if isAdmin() || resource.data.published == true;
-      allow create: if isAdmin()
+      allow read: if canReadAdminPosts() || resource.data.published == true;
+      allow create: if canPublish()
         && request.resource.data.keys().hasAll(['caption', 'mediaUrl', 'mediaType', 'storagePath', 'published', 'createdAt', 'createdBy'])
         && request.resource.data.mediaType in ['image', 'video']
         && request.resource.data.caption is string
         && request.resource.data.caption.size() <= 500
         && request.resource.data.createdBy == request.auth.uid;
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
-
+      allow update: if isMasterAdmin();
+      allow delete: if isMasterAdmin() || hasPermission('social.delete');
       match /likes/{visitorUid} {
         allow read: if true;
-        allow create: if signedIn() && request.auth.uid == visitorUid
-          && request.resource.data.uid == request.auth.uid;
+        allow create: if signedIn() && request.auth.uid == visitorUid && request.resource.data.uid == request.auth.uid;
         allow delete: if signedIn() && request.auth.uid == visitorUid;
         allow update: if false;
       }
+    }
+
+    match /userPresence/{uid} {
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly(['uid','email','displayName','active','lastSeen']);
+      allow read: if isMasterAdmin();
+      allow delete: if isMasterAdmin();
+    }
+    match /managedUsers/{uid} {
+      allow read: if isMasterAdmin();
+      allow write: if false; // Managed only through trusted Cloud Functions.
     }
   }
 }

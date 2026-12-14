@@ -66,3 +66,19 @@
 - Added a public social feed with visitor likes and Firebase security/setup documentation.
 - Retained the existing homepage feature video and the two existing community videos.
 - Shared administration and visitor publishing require the foundation's Firebase project configuration and administrator custom claim.
+
+## Master Admin and user access update
+- Added the supplied soccer-ball image as a discreet fixed Master Admin launcher on the homepage.
+- Removed the public footer administration link; the secure sign-in is reached through the soccer ball.
+- Added Master Admin user creation, permissions, account suspension/reactivation and active-user monitoring UI.
+- Added callable Firebase Cloud Functions for secure account provisioning and access updates.
+- Added Firestore presence and managed-user rules; tightened post publishing/deletion permissions.
+- Refined the green palette towards a cleaner Sage-inspired green.
+- Kept the Social Page name and the original community video stories.
+
+
+## 14 December 2026 – Admin placement and theme update
+- Moved the discreet soccer-ball Master Admin entry point into the bottom of the homepage footer so it no longer floats over or obscures page content.
+- Removed the ball image background and added transparent padding so the ball displays cleanly.
+- Added six selectable green colour themes: Sage Garden, Emerald Grove, Olive & Cream, Mint & Forest, Moss & Sand, and Jade & Ivory. The chosen theme is remembered in the browser.
+- Added the `lejwe-lathuso` Master Admin username alias, mapped to the Firebase Authentication email configured in `firebase-config.js`. No password is stored in client-side files.

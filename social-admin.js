@@ -13,6 +13,7 @@ import {
 import {
   getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
+import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
 import { firebaseConfig } from './firebase-config.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -37,7 +38,15 @@ if (!configReady) {
   const db = getFirestore(app);
   const storage = getStorage(app);
   let isAdmin = false;
+  let isMasterAdmin = false;
+  let currentPermissions = [];
   let unsubscribePosts = null;
+  let unsubscribePresence = null;
+  let presenceTimer = null;
+  const functions = getFunctions(app);
+  const createManagedUser = httpsCallable(functions, 'createManagedUser');
+  const updateManagedUser = httpsCallable(functions, 'updateManagedUser');
+  const listManagedUsers = httpsCallable(functions, 'listManagedUsers');
 
   const escapeDate = (stamp) => stamp?.toDate ? stamp.toDate().toLocaleString('en-ZA') : 'Just published';
   const safeText = (value) => String(value || '');
@@ -147,7 +156,9 @@ if (!configReady) {
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.textContent = 'Delete';
+      remove.disabled = !(isMasterAdmin || hasPermission('social.delete'));
       remove.addEventListener('click', async () => {
+        if (!hasPermission('social.delete')) return;
         if (!confirm('Delete this post permanently?')) return;
         try {
           await deleteDoc(doc(db, 'socialPosts', item.id));
@@ -160,27 +171,110 @@ if (!configReady) {
     });
   }
 
+  const hasPermission = (permission) => isMasterAdmin || currentPermissions.includes(permission);
+
+  async function updatePresence(active = true) {
+    const user = auth.currentUser;
+    if (!user || user.isAnonymous) return;
+    try {
+      await setDoc(doc(db, 'userPresence', user.uid), {
+        uid: user.uid, email: user.email || '', displayName: user.displayName || user.email || 'Website user',
+        active, lastSeen: serverTimestamp()
+      }, { merge: true });
+    } catch (_) { /* Presence is an optional dashboard feature. */ }
+  }
+
+  function watchPresence() {
+    if (unsubscribePresence) unsubscribePresence();
+    unsubscribePresence = onSnapshot(collection(db, 'userPresence'), (snapshot) => {
+      const cutoff = Date.now() - 120000;
+      const active = snapshot.docs.map(d => d.data()).filter(d => d.active !== false && d.lastSeen?.toDate && d.lastSeen.toDate().getTime() >= cutoff);
+      $('#onlineUserCount').textContent = String(active.length);
+      const host = $('#activeUserList'); host.replaceChildren();
+      if (!active.length) { host.textContent = 'No users active in the last 2 minutes.'; return; }
+      active.forEach(person => {
+        const row = document.createElement('div'); row.className = 'managed-user';
+        const label = document.createElement('span'); label.textContent = person.displayName || person.email || 'Website user';
+        const meta = document.createElement('small'); meta.textContent = person.email || 'Signed in'; label.appendChild(meta);
+        const status = document.createElement('span'); status.innerHTML = '<span class="online-dot"></span>Active';
+        row.append(label, status); host.appendChild(row);
+      });
+    }, () => { $('#activeUserList').textContent = 'Live user presence is unavailable. Check Firestore permissions.'; });
+  }
+
+  async function refreshManagedUsers() {
+    const result = await listManagedUsers();
+    const users = result.data.users || [];
+    $('#managedUserCount').textContent = String(users.length);
+    const host = $('#managedUserList'); host.replaceChildren();
+    if (!users.length) { host.textContent = 'No managed user accounts yet.'; return; }
+    users.forEach(person => {
+      const row = document.createElement('div'); row.className = 'managed-user';
+      const info = document.createElement('div');
+      const name = document.createElement('strong'); name.textContent = person.displayName || person.email;
+      const meta = document.createElement('small'); meta.textContent = `${person.email} · ${person.role} · ${person.disabled ? 'Suspended' : 'Active'}`;
+      info.append(name, meta);
+      const edit = document.createElement('button'); edit.type = 'button'; edit.textContent = 'Edit access';
+      edit.addEventListener('click', async () => {
+        const permissionChoices = ['social.publish','social.delete'];
+        const current = new Set(person.permissions || []);
+        const promptText = `Edit access for ${person.email}. Enter permissions separated by commas:
+${permissionChoices.join(', ')}
+
+Current: ${(person.permissions || []).join(', ')}`;
+        const entered = window.prompt(promptText, [...current].join(', '));
+        if (entered === null) return;
+        const permissions = entered.split(',').map(x => x.trim()).filter(x => permissionChoices.includes(x));
+        const disabled = window.confirm('Press OK to suspend this account. Press Cancel to keep/reactivate it.');
+        try {
+          await updateManagedUser({ uid: person.uid, permissions, disabled });
+          await refreshManagedUsers();
+          $('#userAdminStatus').textContent = 'User access updated.';
+        } catch (error) { $('#userAdminStatus').textContent = error.message || 'Could not update this user.'; }
+      });
+      row.append(info, edit); host.appendChild(row);
+    });
+  }
+
   onAuthStateChanged(auth, async (user) => {
     isAdmin = false;
+    isMasterAdmin = false;
+    currentPermissions = [];
     if (user && !user.isAnonymous) {
       try {
         const token = await user.getIdTokenResult(true);
-        isAdmin = token.claims.admin === true;
-      } catch (_) { isAdmin = false; }
+        isMasterAdmin = token.claims.masterAdmin === true;
+        currentPermissions = Array.isArray(token.claims.permissions) ? token.claims.permissions : [];
+        isAdmin = token.claims.admin === true || isMasterAdmin || currentPermissions.includes('social.publish') || currentPermissions.includes('social.delete');
+      } catch (_) { isAdmin = false; isMasterAdmin = false; currentPermissions = []; }
     }
     loginPanel.classList.toggle('hidden', isAdmin);
     dashboard.classList.toggle('hidden', !isAdmin);
     if (isAdmin) {
-      authMessage.textContent = 'Signed in with administrator permissions.';
+      authMessage.textContent = isMasterAdmin ? 'Signed in with Master Admin access.' : 'Signed in with authorised publishing access.';
+      $('#masterAdminPanel').classList.toggle('hidden', !isMasterAdmin);
+      $('#socialPostForm').classList.toggle('hidden', !hasPermission('social.publish'));
       try { await refreshAdminPosts(); } catch (_) { postStatus.textContent = 'Could not load posts. Check Firestore rules.'; }
-    }
+      if (isMasterAdmin) { try { await refreshManagedUsers(); watchPresence(); } catch (error) { $('#userAdminStatus').textContent = 'User management is not deployed yet. Deploy the Firebase Functions first.'; } }
+    } else { $('#masterAdminPanel').classList.add('hidden'); }
+    if (user && !user.isAnonymous) {
+      if (presenceTimer) clearInterval(presenceTimer);
+      updatePresence(true); presenceTimer = setInterval(() => updatePresence(true), 30000);
+    } else if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
   });
 
   $('#adminLoginForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     authMessage.textContent = 'Signing in...';
     try {
-      await signInWithEmailAndPassword(auth, $('#adminEmail').value.trim(), $('#adminPassword').value);
+      const loginName = $('#adminEmail').value.trim();
+      const authEmail = loginName.toLowerCase() === String(firebaseConfig.masterAdminUsername || '').toLowerCase()
+        ? String(firebaseConfig.masterAdminEmail || '')
+        : loginName;
+      if (!authEmail || authEmail.startsWith('SET_')) {
+        throw new Error('The Master Admin username is reserved. Add the Master Admin Firebase email in firebase-config.js before signing in.');
+      }
+      await signInWithEmailAndPassword(auth, authEmail, $('#adminPassword').value);
       const token = await auth.currentUser.getIdTokenResult(true);
       if (token.claims.admin !== true) {
         await signOut(auth);
@@ -194,7 +288,7 @@ if (!configReady) {
 
   $('#socialPostForm').addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (!isAdmin) { postStatus.textContent = 'Administrator access is required.'; return; }
+    if (!hasPermission('social.publish')) { postStatus.textContent = 'Your account does not have permission to publish posts.'; return; }
     const file = $('#postMedia').files[0];
     const caption = $('#postCaption').value.trim();
     if (!file) { postStatus.textContent = 'Choose a photograph or video first.'; return; }
@@ -225,5 +319,24 @@ if (!configReady) {
     } finally { submit.disabled = false; }
   });
 
+  $('#createUserForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!isMasterAdmin) return;
+    const permissions = [...document.querySelectorAll('input[name="newPermission"]:checked')].map(el => el.value);
+    const submit = event.submitter; submit.disabled = true;
+    $('#userAdminStatus').textContent = 'Creating user account...';
+    try {
+      await createManagedUser({
+        displayName: $('#newUserName').value.trim(), email: $('#newUserEmail').value.trim(),
+        password: $('#newUserPassword').value, role: $('#newUserRole').value, permissions
+      });
+      $('#createUserForm').reset();
+      $('#userAdminStatus').textContent = 'Account created. The user can now sign in with the supplied email and password.';
+      await refreshManagedUsers();
+    } catch (error) { $('#userAdminStatus').textContent = error.message || 'Could not create this account.'; }
+    finally { submit.disabled = false; }
+  });
+
+  window.addEventListener('pagehide', () => { updatePresence(false); });
   startPublicFeed();
 }

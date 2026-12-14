@@ -47,3 +47,10 @@ The `assets/` directory contains the supplied logo, three videos, video poster i
 The Videos page has been renamed **Social Page**. The Social Page retains the two supplied community videos and includes a Firebase-backed feed for new image/video posts, captions and visitor likes. The footer includes an Administration entry for authorised staff.
 
 **Firebase connection is required before shared posting and likes are live.** Configure `firebase-config.js`, Firebase Authentication, Firestore and Storage, and apply the security rules in `firestore.rules` and `storage.rules`. Follow `FIREBASE-SETUP.md` to create an administrator account with the server-side `admin` custom claim. Never store administrator passwords or service-account credentials in this website folder.
+
+
+## Master Admin and Social Page
+The homepage has a discreet soccer-ball administration entry point. Configure Firebase, deploy the `functions/` folder and provision the first Master Admin as described in `FIREBASE-SETUP.md`. The Master Admin can create accounts, assign permissions, suspend/reactivate users and monitor recent sign-ins.
+
+### Website themes and Master Admin entry
+Choose from six green colour palettes using the Website theme selector in the top bar. The selection is remembered in the current browser. The discreet soccer-ball Master Admin sign-in button is placed at the bottom of the homepage footer and does not float over page content. Configure `masterAdminEmail` in `firebase-config.js` to map the `lejwe-lathuso` username to the provisioned Firebase Authentication account. Never place passwords in source files.
