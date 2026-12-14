@@ -56,3 +56,13 @@
 - Repositioned and resized the remaining left and right hero branches to sit along the outer edges, away from the headline, featured video and calls to action.
 - Added tablet and mobile-specific offsets and reduced opacity to keep the homepage uncluttered.
 - Kept the fuller four-branch decoration on all other pages unchanged.
+
+
+## 2026-12-11 — Social Page and administration update
+- Removed the partner verification instruction and the extra community-video guidance sentence from the public website.
+- Refined the green palette to a muted sage and forest-green scheme with warm neutral accents.
+- Renamed the Videos navigation/page to Social Page.
+- Added a Firebase-ready administrator sign-in, image/video upload, captions, publish/draft controls and post management.
+- Added a public social feed with visitor likes and Firebase security/setup documentation.
+- Retained the existing homepage feature video and the two existing community videos.
+- Shared administration and visitor publishing require the foundation's Firebase project configuration and administrator custom claim.

@@ -40,3 +40,10 @@ The map is an embedded Google Maps search for the supplied physical address, wit
 
 ## Assets
 The `assets/` directory contains the supplied logo, three videos, video poster images and 2026 organisational profile PDF. Do not rename or separate these assets from the website unless the paths in `index.html` are updated.
+
+
+## Social Page and administration
+
+The Videos page has been renamed **Social Page**. The Social Page retains the two supplied community videos and includes a Firebase-backed feed for new image/video posts, captions and visitor likes. The footer includes an Administration entry for authorised staff.
+
+**Firebase connection is required before shared posting and likes are live.** Configure `firebase-config.js`, Firebase Authentication, Firestore and Storage, and apply the security rules in `firestore.rules` and `storage.rules`. Follow `FIREBASE-SETUP.md` to create an administrator account with the server-side `admin` custom claim. Never store administrator passwords or service-account credentials in this website folder.

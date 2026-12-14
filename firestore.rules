@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+
+    match /socialPosts/{postId} {
+      allow read: if isAdmin() || resource.data.published == true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll(['caption', 'mediaUrl', 'mediaType', 'storagePath', 'published', 'createdAt', 'createdBy'])
+        && request.resource.data.mediaType in ['image', 'video']
+        && request.resource.data.caption is string
+        && request.resource.data.caption.size() <= 500
+        && request.resource.data.createdBy == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+
+      match /likes/{visitorUid} {
+        allow read: if true;
+        allow create: if signedIn() && request.auth.uid == visitorUid
+          && request.resource.data.uid == request.auth.uid;
+        allow delete: if signedIn() && request.auth.uid == visitorUid;
+        allow update: if false;
+      }
+    }
+  }
+}
