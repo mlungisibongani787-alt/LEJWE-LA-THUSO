@@ -37,7 +37,7 @@ service cloud.firestore {
       allow read: if settingId == 'theme';
       allow create, update: if settingId == 'theme' && isMasterAdmin()
         && request.resource.data.keys().hasOnly(['theme', 'updatedAt', 'updatedBy'])
-        && request.resource.data.theme in ['sage', 'emerald', 'olive', 'mint', 'moss', 'jade']
+        && request.resource.data.theme in ['sage', 'emerald', 'olive', 'mint', 'moss', 'jade', 'botanical', 'canopy', 'ecoluxe', 'heritage', 'meadow', 'forestnight']
         && request.resource.data.updatedBy == request.auth.uid;
       allow delete: if false;
     }

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-15 — Master Admin Control Centre and expanded green design themes
+- Added a Master Admin control-centre directory that lists the built-in administration functions and indicates whether the signed-in account has access.
+- Improved the managed account directory to show each account's role, status and assigned permissions beside its edit-access action.
+- Added an administration-only global theme selector to publish the selected design to all visitors through the shared Firestore theme setting.
+- Expanded the theme library from six to twelve green-based designs.
+- Added six visual systems that change typography, heading hierarchy, navigation treatment, section spacing, card shapes and content grouping as well as colour: Botanical Editorial, Canopy Contrast, Eco Luxe, Heritage Green, Meadow Mosaic and Forest Night.
+- Updated the Firestore theme allowlist and Firebase setup guide for all twelve themes.
+
+
 ## 2026-12-08 — Professional redesign
 - Reworked the visual design into a documentary/editorial layout with stronger hierarchy, whitespace and a consistent green, blue, leaf and warm-gold palette.
 - Embedded the supplied official logo directly in the HTML to avoid a broken header logo.

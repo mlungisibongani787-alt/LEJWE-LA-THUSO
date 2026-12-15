@@ -28,23 +28,116 @@ const configReady = firebaseConfig && firebaseConfig.apiKey &&
   !String(firebaseConfig.projectId).includes('YOUR_');
 
 if (!configReady) {
-  socialStatus.textContent = 'The Social Page is ready for publishing. Connect the foundation Firebase project to activate shared posts and likes.';
-  // Keep the sign-in form usable so the administrator can enter credentials.
-  // Authentication itself remains unavailable until the real Firebase project is configured.
+  // LOCAL ADMIN PREVIEW ONLY. This client-side demo login is not secure and
+  // must never be used on a public/production deployment. Firebase replaces it.
+  const DEMO_USERNAME = 'lejwe-lathuso';
+  const DEMO_PASSWORD = '10111';
+  const validThemes = ['sage','emerald','olive','mint','moss','jade','botanical','canopy','ecoluxe','heritage','meadow','forestnight'];
+  let demoHandlersBound = false;
+  const themeNames = {
+    sage:'Sage Garden', emerald:'Emerald Grove', olive:'Olive & Cream', mint:'Mint & Forest',
+    moss:'Moss & Sand', jade:'Jade & Ivory', botanical:'Botanical Editorial', canopy:'Canopy Contrast',
+    ecoluxe:'Eco Luxe', heritage:'Heritage Green', meadow:'Meadow Mosaic', forestnight:'Forest Night'
+  };
   const loginForm = $('#adminLoginForm');
   const loginButton = loginForm?.querySelector('button[type="submit"]');
   if (loginButton) loginButton.disabled = false;
   loginForm?.querySelectorAll('input').forEach((field) => { field.disabled = false; field.removeAttribute('aria-disabled'); });
-  authMessage.textContent = 'You can enter your username and password. Sign-in will become active once the foundation Firebase Web App settings and Master Admin email are connected in firebase-config.js and the Firebase rules are deployed.';
+  socialStatus.textContent = 'Social Page preview mode: uploads and likes are local demonstrations until Firebase is connected.';
+  authMessage.textContent = 'Preview access is enabled. Sign in to explore the administration dashboard. This temporary preview login is not secure and must be replaced before publishing.';
+
+  const applyPreviewTheme = (theme) => {
+    if (!validThemes.includes(theme)) theme = 'sage';
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('lejwe-site-theme', theme);
+    const selector = $('#adminThemeSelect'); if (selector) selector.value = theme;
+    const status = $('#adminThemeStatus'); if (status) status.textContent = `${themeNames[theme]} is active in this browser preview. Connect Firebase to publish it to all visitors and devices.`;
+  };
+
+  function showDashboard() {
+    loginPanel?.classList.add('hidden');
+    dashboard?.classList.remove('hidden');
+    $('#masterAdminPanel')?.classList.remove('hidden');
+    $('#adminAuthMessage').textContent = '';
+    const previewNotice=document.createElement('div'); previewNotice.className='fineprint'; previewNotice.style.cssText='padding:12px 14px;margin:12px 0;border:1px solid #d6b45b;border-radius:12px;background:#fff8df;color:#5c4a1d'; previewNotice.textContent='LOCAL PREVIEW MODE — This dashboard is for design testing only. Accounts, uploads and theme changes are stored only in this browser. Do not publish this demo login. Connect Firebase to activate secure accounts and website-wide updates.'; dashboard?.prepend(previewNotice);
+    $('#adminFunctionDirectory')?.replaceChildren();
+    const functions = [
+      ['Social Page publishing','Upload photographs and videos with captions.','social.publish'],
+      ['Social Page moderation','Review and remove published or draft posts.','social.delete'],
+      ['User account creation','Create website user accounts and initial access.','users.create'],
+      ['User access management','Edit permissions and suspend or reactivate users.','users.manage'],
+      ['Live user monitoring','View active sessions and recent activity.','users.monitor'],
+      ['Global website themes','Choose and preview any of the 12 website designs.','themes.manage'],
+      ['Website content management','Manage the website content and community updates.','content.manage'],
+      ['Administration directory','Review available functions and assigned access.','admin.directory']
+    ];
+    functions.forEach(([name,detail,permission]) => {
+      const card=document.createElement('article'); card.className='admin-function-card';
+      const h=document.createElement('h4'); h.textContent=name;
+      const d=document.createElement('p'); d.textContent=detail;
+      const tag=document.createElement('em'); tag.textContent=`MASTER ADMIN · ${permission}`;
+      card.append(h,d,tag); $('#adminFunctionDirectory')?.append(card);
+    });
+    $('#onlineUserCount').textContent='1';
+    $('#managedUserCount').textContent=JSON.parse(localStorage.getItem('lejwe-demo-users')||'[]').length;
+    const active=$('#activeUserList'); if(active) active.textContent='lejwe-lathuso · Active now (local preview session)';
+    const theme=localStorage.getItem('lejwe-site-theme')||'sage';
+    applyPreviewTheme(theme);
+    const userList=$('#managedUserList');
+    const renderUsers=()=>{
+      if(!userList) return;
+      const users=JSON.parse(localStorage.getItem('lejwe-demo-users')||'[]');
+      userList.replaceChildren();
+      if(!users.length){userList.textContent='No additional user accounts created in this browser preview.';return;}
+      users.forEach((u,i)=>{const row=document.createElement('div');row.className='admin-user-row';
+        const label=document.createElement('span');label.textContent=`${u.name} · ${u.email} · ${u.role} · ${u.permissions.join(', ')||'No functions assigned'}`;
+        const remove=document.createElement('button');remove.type='button';remove.className='btn btn-outline';remove.textContent='Remove';remove.addEventListener('click',()=>{const list=JSON.parse(localStorage.getItem('lejwe-demo-users')||'[]');list.splice(i,1);localStorage.setItem('lejwe-demo-users',JSON.stringify(list));$('#managedUserCount').textContent=list.length;renderUsers();});
+        row.append(label,remove);userList.append(row);
+      });
+    };
+    renderUsers();
+    if (!demoHandlersBound) {
+    demoHandlersBound = true;
+    $('#createUserForm')?.addEventListener('submit',(event)=>{
+      event.preventDefault();
+      const permissions=[...document.querySelectorAll('input[name="newPermission"]:checked')].map(el=>el.value);
+      const users=JSON.parse(localStorage.getItem('lejwe-demo-users')||'[]');
+      users.push({name:$('#newUserName').value.trim(),email:$('#newUserEmail').value.trim(),role:$('#newUserRole').value,permissions});
+      localStorage.setItem('lejwe-demo-users',JSON.stringify(users));
+      $('#userAdminStatus').textContent='Preview account added to this browser only. Firebase is required for real login credentials and shared access.';
+      event.target.reset(); $('#managedUserCount').textContent=users.length; renderUsers();
+    },{once:true});
+    $('#socialPostForm')?.addEventListener('submit',(event)=>{
+      event.preventDefault();
+      const file=$('#postMedia').files?.[0];
+      if(!file){postStatus.textContent='Choose a photograph or video to preview.';return;}
+      const url=URL.createObjectURL(file); const caption=$('#postCaption').value.trim();
+      const row=document.createElement('article'); row.className='social-post';
+      const media=document.createElement(file.type.startsWith('video/')?'video':'img'); media.src=url;
+      if(media.tagName==='VIDEO'){media.controls=true;media.playsInline=true;} else {media.alt=caption||'Preview upload';}
+      row.append(media); if(caption){const c=document.createElement('p');c.className='post-caption';c.textContent=caption;row.append(c);}
+      const note=document.createElement('small');note.textContent='Local preview only — not published to visitors.';row.append(note);$('#adminPostList')?.prepend(row);
+      postStatus.textContent='Media preview added. Connect Firebase to publish it online.';event.target.reset();
+    });
+    const themeSelect=$('#adminThemeSelect');
+    if(themeSelect){themeSelect.value=theme;themeSelect.addEventListener('change',()=>applyPreviewTheme(themeSelect.value));}
+    } else { const themeSelect=$('#adminThemeSelect'); if(themeSelect) themeSelect.value=theme; }
+  }
+
   loginForm?.addEventListener('submit', (event) => {
     event.preventDefault();
-    const username = $('#adminEmail').value.trim();
-    const password = $('#adminPassword').value;
-    if (!username || !password) {
-      authMessage.textContent = 'Enter both your Master Admin username/email and password.';
-      return;
+    const username=$('#adminEmail').value.trim().toLowerCase();
+    const password=$('#adminPassword').value;
+    if(username===DEMO_USERNAME && password===DEMO_PASSWORD){
+      authMessage.textContent='Preview sign-in successful. Opening the Master Admin Control Centre...';
+      showDashboard();
+    } else {
+      authMessage.textContent='Incorrect preview username or password. Check the details and try again.';
     }
-    authMessage.textContent = 'Your details have been entered, but sign-in cannot be verified yet because Firebase is not connected. Configure the foundation Firebase project to activate administrator login.';
+  });
+  $('#adminLogout')?.addEventListener('click',()=>{
+    dashboard?.classList.add('hidden'); loginPanel?.classList.remove('hidden');
+    $('#adminPassword').value=''; authMessage.textContent='You have signed out of the local preview.';
   });
 } else {
   const app = initializeApp(firebaseConfig);
@@ -61,7 +154,7 @@ if (!configReady) {
   const createManagedUser = httpsCallable(functions, 'createManagedUser');
   const updateManagedUser = httpsCallable(functions, 'updateManagedUser');
   const listManagedUsers = httpsCallable(functions, 'listManagedUsers');
-  const allowedThemes = new Set(['sage', 'emerald', 'olive', 'mint', 'moss', 'jade']);
+  const allowedThemes = new Set(['sage', 'emerald', 'olive', 'mint', 'moss', 'jade', 'botanical', 'canopy', 'ecoluxe', 'heritage', 'meadow', 'forestnight']);
   const sharedThemeRef = doc(db, 'siteSettings', 'theme');
   let sharedTheme = 'sage';
   let themeWriteInProgress = false;
@@ -73,6 +166,8 @@ if (!configReady) {
     localStorage.setItem('lejwe-site-theme', theme);
     const selector = $('#themeSelect');
     if (selector) selector.value = theme;
+    const adminSelector = $('#adminThemeSelect');
+    if (adminSelector) adminSelector.value = theme;
   }
 
   // Every visitor subscribes to the same Firestore setting, so a theme
@@ -97,6 +192,7 @@ if (!configReady) {
       // Only the Master Admin can change the theme for everyone.
       applySharedTheme(sharedTheme);
       authMessage.textContent = 'Only the Master Admin can publish a website-wide theme change. Sign in through the soccer-ball administration button.';
+      const status = $('#adminThemeStatus'); if (status) status.textContent = 'Theme changes are restricted to the Master Admin.';
       return;
     }
     themeWriteInProgress = true;
@@ -108,9 +204,11 @@ if (!configReady) {
       }, { merge: true });
       applySharedTheme(requestedTheme);
       authMessage.textContent = `Website-wide theme changed to ${requestedTheme}. All visitors will see the update.`;
+      const status = $('#adminThemeStatus'); if (status) status.textContent = `Published: ${requestedTheme}. The shared theme has been saved.`;
     } catch (error) {
       applySharedTheme(sharedTheme);
       authMessage.textContent = 'The theme could not be published to all visitors. Deploy the updated Firestore rules and check your connection.';
+      const status = $('#adminThemeStatus'); if (status) status.textContent = 'Not published. Check Firebase connection and Firestore rules.';
     } finally { themeWriteInProgress = false; }
   });
 
@@ -239,6 +337,38 @@ if (!configReady) {
 
   const hasPermission = (permission) => isMasterAdmin || currentPermissions.includes(permission);
 
+  const adminFunctions = [
+    {icon:'↥', name:'Social Page publishing', detail:'Upload photographs and videos, add captions and publish community updates.', access:'social.publish', owner:'Assigned publishers'},
+    {icon:'♥', name:'Social Page moderation', detail:'Review the published and draft feed and remove posts when authorised.', access:'social.delete', owner:'Assigned moderators'},
+    {icon:'♙', name:'Create and manage accounts', detail:'Create staff accounts, review the account directory and change user permissions.', access:'master', owner:'Master Admin only'},
+    {icon:'◉', name:'Live user monitoring', detail:'See signed-in users with recent activity and their last reported presence.', access:'master', owner:'Master Admin only'},
+    {icon:'◈', name:'Global website themes', detail:'Publish one of the twelve visual themes to every visitor and device.', access:'master', owner:'Master Admin only'},
+    {icon:'▦', name:'Administration access directory', detail:'View every managed account, role, assigned permission and account status.', access:'master', owner:'Master Admin only'}
+  ];
+  function renderAdminFunctionDirectory() {
+    const host = $('#adminFunctionDirectory');
+    if (!host) return;
+    host.replaceChildren();
+    adminFunctions.forEach(item => {
+      const card = document.createElement('article'); card.className = 'admin-function-card';
+      const icon = document.createElement('span'); icon.className = 'admin-function-icon'; icon.textContent = item.icon;
+      const content = document.createElement('div');
+      const title = document.createElement('strong'); title.textContent = item.name;
+      const detail = document.createElement('small'); detail.textContent = item.detail;
+      const access = document.createElement('em');
+      const enabled = item.access === 'master' ? isMasterAdmin : hasPermission(item.access);
+      access.textContent = `${enabled ? 'AVAILABLE' : 'NOT ASSIGNED'} · ${item.owner}`;
+      content.append(title, detail, access); card.append(icon, content); host.appendChild(card);
+    });
+  }
+  const adminThemeSelect = $('#adminThemeSelect');
+  if (adminThemeSelect) {
+    adminThemeSelect.addEventListener('change', () => {
+      const theme = adminThemeSelect.value;
+      window.dispatchEvent(new CustomEvent('lejwe:theme-selected', {detail:{theme}}));
+    });
+  }
+
   async function updatePresence(active = true) {
     const user = auth.currentUser;
     if (!user || user.isAnonymous) return;
@@ -278,7 +408,7 @@ if (!configReady) {
       const row = document.createElement('div'); row.className = 'managed-user';
       const info = document.createElement('div');
       const name = document.createElement('strong'); name.textContent = person.displayName || person.email;
-      const meta = document.createElement('small'); meta.textContent = `${person.email} · ${person.role} · ${person.disabled ? 'Suspended' : 'Active'}`;
+      const meta = document.createElement('small'); meta.textContent = `${person.email} · ${person.role} · ${person.disabled ? 'Suspended' : 'Active'} · Access: ${(person.permissions || []).join(', ') || 'No extra functions assigned'}`;
       info.append(name, meta);
       const edit = document.createElement('button'); edit.type = 'button'; edit.textContent = 'Edit access';
       edit.addEventListener('click', async () => {
@@ -317,11 +447,12 @@ Current: ${(person.permissions || []).join(', ')}`;
     loginPanel.classList.toggle('hidden', isAdmin);
     dashboard.classList.toggle('hidden', !isAdmin);
     if (isAdmin) {
+      renderAdminFunctionDirectory();
       authMessage.textContent = isMasterAdmin ? 'Signed in with Master Admin access.' : 'Signed in with authorised publishing access.';
       $('#masterAdminPanel').classList.toggle('hidden', !isMasterAdmin);
       $('#socialPostForm').classList.toggle('hidden', !hasPermission('social.publish'));
       try { await refreshAdminPosts(); } catch (_) { postStatus.textContent = 'Could not load posts. Check Firestore rules.'; }
-      if (isMasterAdmin) { try { await refreshManagedUsers(); watchPresence(); } catch (error) { $('#userAdminStatus').textContent = 'User management is not deployed yet. Deploy the Firebase Functions first.'; } }
+      if (isMasterAdmin) { renderAdminFunctionDirectory(); try { await refreshManagedUsers(); watchPresence(); } catch (error) { $('#userAdminStatus').textContent = 'User management is not deployed yet. Deploy the Firebase Functions first.'; } }
     } else { $('#masterAdminPanel').classList.add('hidden'); }
     if (user && !user.isAnonymous) {
       if (presenceTimer) clearInterval(presenceTimer);
