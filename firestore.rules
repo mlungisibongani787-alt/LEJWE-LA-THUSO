@@ -32,6 +32,16 @@ service cloud.firestore {
       allow read: if isMasterAdmin();
       allow delete: if isMasterAdmin();
     }
+    // Publicly readable theme setting; only the Master Admin may publish changes.
+    match /siteSettings/{settingId} {
+      allow read: if settingId == 'theme';
+      allow create, update: if settingId == 'theme' && isMasterAdmin()
+        && request.resource.data.keys().hasOnly(['theme', 'updatedAt', 'updatedBy'])
+        && request.resource.data.theme in ['sage', 'emerald', 'olive', 'mint', 'moss', 'jade']
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if false;
+    }
+
     match /managedUsers/{uid} {
       allow read: if isMasterAdmin();
       allow write: if false; // Managed only through trusted Cloud Functions.

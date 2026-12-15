@@ -82,3 +82,11 @@
 - Removed the ball image background and added transparent padding so the ball displays cleanly.
 - Added six selectable green colour themes: Sage Garden, Emerald Grove, Olive & Cream, Mint & Forest, Moss & Sand, and Jade & Ivory. The chosen theme is remembered in the browser.
 - Added the `lejwe-lathuso` Master Admin username alias, mapped to the Firebase Authentication email configured in `firebase-config.js`. No password is stored in client-side files.
+
+
+## 2026-12-15 – Master Admin sign-in and shared themes
+- Improved Master Admin sign-in validation so accounts with either the `admin` or `masterAdmin` custom claim can pass the login gate.
+- Added actionable sign-in errors for missing Firebase configuration, invalid credentials, and disabled Email/Password provider.
+- Added Firestore-backed global theme synchronization at `siteSettings/theme`; all visitors receive the Master Admin's selected theme in real time.
+- Restricted website-wide theme writes to the Master Admin through Firestore security rules.
+- Documented the required Firebase account mapping and deployment steps.

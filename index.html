@@ -574,9 +574,19 @@
  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
  $('#year').textContent=new Date().getFullYear();
  const themeSelect=$('#themeSelect');
+ const validThemes=['sage','emerald','olive','mint','moss','jade'];
  const savedTheme=localStorage.getItem('lejwe-site-theme')||'sage';
- document.documentElement.dataset.theme=savedTheme;
- if(themeSelect){themeSelect.value=savedTheme;themeSelect.addEventListener('change',()=>{const theme=themeSelect.value;document.documentElement.dataset.theme=theme;localStorage.setItem('lejwe-site-theme',theme);});}
+ document.documentElement.dataset.theme=validThemes.includes(savedTheme)?savedTheme:'sage';
+ if(themeSelect){
+   themeSelect.value=document.documentElement.dataset.theme;
+   // The module-backed Firebase listener supplies the shared site-wide theme.
+   // Until it loads, this selector only previews the selected palette locally.
+   themeSelect.addEventListener('change',()=>{
+     const theme=validThemes.includes(themeSelect.value)?themeSelect.value:'sage';
+     document.documentElement.dataset.theme=theme;
+     window.dispatchEvent(new CustomEvent('lejwe:theme-selected',{detail:{theme}}));
+   });
+ }
 
  // Page-based navigation: only the selected view is visible at a time.
  const pageGroups={

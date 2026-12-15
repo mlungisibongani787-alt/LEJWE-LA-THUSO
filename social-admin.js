@@ -29,7 +29,7 @@ const configReady = firebaseConfig && firebaseConfig.apiKey &&
 
 if (!configReady) {
   socialStatus.textContent = 'The Social Page is ready for publishing. Connect the foundation Firebase project to activate shared posts and likes.';
-  authMessage.textContent = 'Administrator access will activate after the Firebase configuration is added.';
+  authMessage.textContent = 'Sign-in is not connected yet. Add the foundation Firebase Web App settings and Master Admin email in firebase-config.js, then deploy the Firebase rules and functions. Your username is mapped to that Firebase email; passwords are verified by Firebase Authentication.';
   $('#adminLoginForm button[type="submit"]').disabled = true;
   document.querySelectorAll('#adminLoginForm input').forEach((field) => { field.disabled = true; });
 } else {
@@ -47,6 +47,58 @@ if (!configReady) {
   const createManagedUser = httpsCallable(functions, 'createManagedUser');
   const updateManagedUser = httpsCallable(functions, 'updateManagedUser');
   const listManagedUsers = httpsCallable(functions, 'listManagedUsers');
+  const allowedThemes = new Set(['sage', 'emerald', 'olive', 'mint', 'moss', 'jade']);
+  const sharedThemeRef = doc(db, 'siteSettings', 'theme');
+  let sharedTheme = 'sage';
+  let themeWriteInProgress = false;
+
+  function applySharedTheme(theme) {
+    if (!allowedThemes.has(theme)) theme = 'sage';
+    sharedTheme = theme;
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('lejwe-site-theme', theme);
+    const selector = $('#themeSelect');
+    if (selector) selector.value = theme;
+  }
+
+  // Every visitor subscribes to the same Firestore setting, so a theme
+  // selected and saved by the Master Admin propagates to all browsers.
+  onSnapshot(sharedThemeRef, async (snapshot) => {
+    if (snapshot.exists() && allowedThemes.has(snapshot.data().theme)) {
+      applySharedTheme(snapshot.data().theme);
+    } else if (!snapshot.exists()) {
+      // Do not let public visitors create global settings. The first theme
+      // document is created when the authenticated Master Admin saves a theme.
+      applySharedTheme('sage');
+    }
+  }, () => {
+    // Keep the site usable if Firebase is temporarily unavailable.
+    applySharedTheme(sharedTheme);
+  });
+
+  window.addEventListener('lejwe:theme-selected', async (event) => {
+    const requestedTheme = event.detail?.theme;
+    if (!allowedThemes.has(requestedTheme)) return;
+    if (!isMasterAdmin) {
+      // Only the Master Admin can change the theme for everyone.
+      applySharedTheme(sharedTheme);
+      authMessage.textContent = 'Only the Master Admin can publish a website-wide theme change. Sign in through the soccer-ball administration button.';
+      return;
+    }
+    themeWriteInProgress = true;
+    try {
+      await setDoc(sharedThemeRef, {
+        theme: requestedTheme,
+        updatedAt: serverTimestamp(),
+        updatedBy: auth.currentUser.uid
+      }, { merge: true });
+      applySharedTheme(requestedTheme);
+      authMessage.textContent = `Website-wide theme changed to ${requestedTheme}. All visitors will see the update.`;
+    } catch (error) {
+      applySharedTheme(sharedTheme);
+      authMessage.textContent = 'The theme could not be published to all visitors. Deploy the updated Firestore rules and check your connection.';
+    } finally { themeWriteInProgress = false; }
+  });
 
   const escapeDate = (stamp) => stamp?.toDate ? stamp.toDate().toLocaleString('en-ZA') : 'Just published';
   const safeText = (value) => String(value || '');
@@ -276,12 +328,20 @@ Current: ${(person.permissions || []).join(', ')}`;
       }
       await signInWithEmailAndPassword(auth, authEmail, $('#adminPassword').value);
       const token = await auth.currentUser.getIdTokenResult(true);
-      if (token.claims.admin !== true) {
+      if (token.claims.admin !== true && token.claims.masterAdmin !== true) {
         await signOut(auth);
         throw new Error('This account has not been granted administrator access.');
       }
       authMessage.textContent = 'Signed in successfully.';
-    } catch (error) { authMessage.textContent = error.message || 'Sign-in failed. Please check your details.'; }
+    } catch (error) {
+      const code = error.code || '';
+      const friendly = code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found'
+        ? 'The username/email or password is incorrect. Confirm that lejwe-lathuso is mapped to the correct Master Admin Firebase email and that the account exists.'
+        : code === 'auth/operation-not-allowed'
+          ? 'Email/Password sign-in is disabled. Enable it under Firebase Authentication → Sign-in method.'
+          : error.message || 'Sign-in failed. Check the Firebase configuration and administrator account.';
+      authMessage.textContent = friendly;
+    }
   });
 
   $('#adminLogout').addEventListener('click', () => signOut(auth));
