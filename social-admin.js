@@ -29,9 +29,23 @@ const configReady = firebaseConfig && firebaseConfig.apiKey &&
 
 if (!configReady) {
   socialStatus.textContent = 'The Social Page is ready for publishing. Connect the foundation Firebase project to activate shared posts and likes.';
-  authMessage.textContent = 'Sign-in is not connected yet. Add the foundation Firebase Web App settings and Master Admin email in firebase-config.js, then deploy the Firebase rules and functions. Your username is mapped to that Firebase email; passwords are verified by Firebase Authentication.';
-  $('#adminLoginForm button[type="submit"]').disabled = true;
-  document.querySelectorAll('#adminLoginForm input').forEach((field) => { field.disabled = true; });
+  // Keep the sign-in form usable so the administrator can enter credentials.
+  // Authentication itself remains unavailable until the real Firebase project is configured.
+  const loginForm = $('#adminLoginForm');
+  const loginButton = loginForm?.querySelector('button[type="submit"]');
+  if (loginButton) loginButton.disabled = false;
+  loginForm?.querySelectorAll('input').forEach((field) => { field.disabled = false; field.removeAttribute('aria-disabled'); });
+  authMessage.textContent = 'You can enter your username and password. Sign-in will become active once the foundation Firebase Web App settings and Master Admin email are connected in firebase-config.js and the Firebase rules are deployed.';
+  loginForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const username = $('#adminEmail').value.trim();
+    const password = $('#adminPassword').value;
+    if (!username || !password) {
+      authMessage.textContent = 'Enter both your Master Admin username/email and password.';
+      return;
+    }
+    authMessage.textContent = 'Your details have been entered, but sign-in cannot be verified yet because Firebase is not connected. Configure the foundation Firebase project to activate administrator login.';
+  });
 } else {
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
