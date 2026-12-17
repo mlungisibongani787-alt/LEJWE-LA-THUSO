@@ -99,3 +99,13 @@
 - Added Firestore-backed global theme synchronization at `siteSettings/theme`; all visitors receive the Master Admin's selected theme in real time.
 - Restricted website-wide theme writes to the Master Admin through Firestore security rules.
 - Documented the required Firebase account mapping and deployment steps.
+
+
+## 17 December 2026 – Social preview, homepage video uploads and six new colour themes
+
+- Rebuilt the Social Page editor preview to use the same 4:3 media frame, crop/fit, object position, rotation and caption treatment as the visitor-facing feed.
+- Preview now refreshes live when the administrator changes the caption, fit, alignment or rotation, including while editing an existing story.
+- Made the homepage featured-video upload more explicit and added a multi-file additional homepage video upload area with previews and local preview storage.
+- Added six contrasting non-green visual themes: Ocean Blue, Terracotta & Clay, Lavender & Plum, Coastal Sand, Midnight Navy, and Rose & Charcoal.
+- Expanded the theme selector and local preview theme registry from 12 to 18 themes. All new themes include distinct layout and typography treatments as well as colour palettes.
+- Local preview data remains browser-specific. Shared media publishing and cross-device theme synchronisation still require Firebase configuration and deployment.
