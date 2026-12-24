@@ -63,3 +63,7 @@ The administration area includes Social Page photo/video publishing, homepage co
 ## Website theme collection
 
 The administration theme studio includes eight distinct designs: Sage Garden and Canopy Contrast (the retained favourites), plus Golden Glow, Sunset Bloom, Azure Serenity, Orchid Radiance, Terracotta Bloom and Modern Earth. The theme selection updates the full site palette and selected visual treatments. The Golden Glow theme uses a warm ivory, rich gold and deep brown palette.
+
+
+## Website themes
+The visual theme studio includes ten options: Sage Garden, Canopy Contrast, Golden Glow, Vivid Spectrum, Clear Horizon, Forest Sanctuary, Digital Bloom, Rosewater Charm, Coastal Calm and Midnight Luxe. The Master Admin theme selector applies the palette locally in preview mode or publishes the selected theme through the configured Firebase site setting.

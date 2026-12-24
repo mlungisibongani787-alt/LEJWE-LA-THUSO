@@ -133,3 +133,28 @@
 - Replaced the remaining theme choices with six more visually distinct designs: Golden Glow, Sunset Bloom, Azure Serenity, Orchid Radiance, Terracotta Bloom and Modern Earth.
 - Updated the local administration preview and Firebase-backed theme allow-list to use the same eight theme options.
 - Added a warm gold-and-ivory theme with deep brown accents.
+
+
+## 24 December 2026 — Expanded visual theme collection
+- Retained Sage Garden, Canopy Contrast and Golden Glow.
+- Replaced the remaining theme choices with Vivid Spectrum, Clear Horizon, Forest Sanctuary, Digital Bloom, Rosewater Charm, Coastal Calm and Midnight Luxe.
+- Updated both local-preview and Firebase theme allow-lists so all ten themes can be selected consistently.
+- Added distinct full-site palettes and visual treatments for navigation, hero areas, section backgrounds, cards and buttons.
+- Kept the impact ticker animation running when the pointer is over the ticker.
+
+
+## Social Page media layout update
+- Standardised all Social Page photo and video display frames to a consistent 16:9 landscape ratio, matching the supplied video examples.
+- Applied the same frame ratio to the administrator live preview and uploaded-media management thumbnails.
+- Kept administrator media controls for editing, hiding/showing, and permanently deleting uploaded photos and videos.
+
+
+## 24 December 2026 — Homepage header clean-up
+- Removed the duplicate location, telephone and email strip from the top of the homepage. Contact details remain available on the Contact page and in the footer.
+
+
+## Impact page presentation update
+- Reworked the digital skills impact figures into the same continuous green impact-card ticker used on the homepage.
+- Improved number and label contrast with the homepage green palette and bright text.
+- Removed internal editorial notes and the presentation-milestone disclaimer from the public page.
+- Kept the ticker running while the pointer is over the cards or text.

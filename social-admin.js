@@ -30,14 +30,14 @@ const configReady = firebaseConfig && firebaseConfig.apiKey &&
 if (!configReady) {
   // LOCAL PREVIEW ONLY: browser-local demo, never a production authentication system.
   const DEMO_USERNAME='lejwe-lathuso', DEMO_PASSWORD='10111';
-  const validThemes=['sage','canopy','golden','sunset','azure','orchid','clay','modern'];
-  const themeNames={sage:'Sage Garden',canopy:'Canopy Contrast',golden:'Golden Glow',sunset:'Sunset Bloom',azure:'Azure Serenity',orchid:'Orchid Radiance',clay:'Terracotta Bloom',modern:'Modern Earth'};
+  const validThemes=['sage','canopy','golden','vivid','horizon','woodland','digital','rosewater','coastal','midnight'];
+  const themeNames={sage:'Sage Garden',canopy:'Canopy Contrast',golden:'Golden Glow',vivid:'Vivid Spectrum',horizon:'Clear Horizon',woodland:'Forest Sanctuary',digital:'Digital Bloom',rosewater:'Rosewater Charm',coastal:'Coastal Calm',midnight:'Midnight Luxe'};
   const loginForm=$('#adminLoginForm'); let editingPostId=null, rotation=0, previewObjectUrl=null, previewBlob=null, previewType=null, homeVideoUrl=null, additionalHomeVideoUrls=[];
   const dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('lejwe-lathuso-preview',1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('posts'))db.createObjectStore('posts',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
   async function allPosts(){const db=await dbPromise;return new Promise((resolve,reject)=>{const r=db.transaction('posts').objectStore('posts').getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.createdAt-a.createdAt));r.onerror=()=>reject(r.error);});}
   async function savePost(post){const db=await dbPromise;return new Promise((resolve,reject)=>{const r=db.transaction('posts','readwrite').objectStore('posts').put(post);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});}
   async function removePost(id){const db=await dbPromise;return new Promise((resolve,reject)=>{const r=db.transaction('posts','readwrite').objectStore('posts').delete(id);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});}
-  const makeMedia=(post,preview=false)=>{const el=document.createElement(post.mediaType==='video'?'video':'img');const url=URL.createObjectURL(post.mediaBlob);el.src=url;if(post.mediaType==='video'){el.controls=true;el.playsInline=true;el.preload='metadata';}else{el.alt=post.caption||'Community update';el.loading='lazy';}el.style.transform=`rotate(${post.rotation||0}deg)`;el.style.objectFit=((post.rotation||0)%180)?'contain':(post.fit||'cover');el.style.objectPosition=post.position||'center';return el;};
+  const makeMedia=(post,preview=false)=>{const el=document.createElement(post.mediaType==='video'?'video':'img');const url=URL.createObjectURL(post.mediaBlob);el.src=url;if(post.mediaType==='video'){el.controls=true;el.playsInline=true;el.preload='metadata';}else{el.alt=post.caption||'Community update';el.loading='lazy';}el.style.transform=`rotate(${post.rotation||0}deg)`;el.style.aspectRatio='16 / 9';el.style.width='100%';el.style.height='auto';el.style.objectFit=post.mediaType==='video'?'contain':(((post.rotation||0)%180)?'contain':(post.fit||'cover'));el.style.objectPosition=post.position||'center';return el;};
   const setTheme=(theme)=>{if(!validThemes.includes(theme))theme='sage';document.documentElement.dataset.theme=theme;localStorage.setItem('lejwe-site-theme',theme);const sel=$('#adminThemeSelect');if(sel)sel.value=theme;const st=$('#adminThemeStatus');if(st)st.textContent=`${themeNames[theme]} is active in this browser preview. Firebase is required to publish it to other devices.`;};
   function setWorkspace(name){document.querySelectorAll('.admin-workspace').forEach(p=>p.classList.toggle('active',p.id===`adminWorkspace${name[0].toUpperCase()}${name.slice(1)}`));document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));}
   document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>setWorkspace(b.dataset.adminTab)));
@@ -46,7 +46,7 @@ if (!configReady) {
   authMessage.textContent='Preview sign-in is available. Use the temporary demonstration credentials to explore the control centre.';
   socialStatus.textContent='Community posts published in this preview appear immediately below and are stored in this browser.';
   function showDashboard(){loginPanel?.classList.add('hidden');dashboard?.classList.remove('hidden');$('#masterAdminPanel')?.classList.remove('hidden');dashboard?.prepend(previewNotice);$('#adminAuthMessage').textContent='';setWorkspace('social');
-    const funcs=[['Social Page publishing','Upload, caption and publish photographs or videos.','social.publish'],['Social Page editing & moderation','Edit captions, rotate, hide, restore or delete uploads.','social.manage'],['User account management','Create preview accounts and assign website permissions.','users.manage'],['Homepage content editor','Update the slogan, introduction and featured video.','homepage.manage'],['Website theme studio','Select from eight complete visual designs.','themes.manage'],['Website content briefs','Prepare changes for programmes, partners, gallery and contact sections.','content.manage'],['Active-user overview','View the current local preview session.','users.monitor'],['Administration directory','Review the available management workspaces.','admin.directory']];
+    const funcs=[['Social Page publishing','Upload, caption and publish photographs or videos.','social.publish'],['Social Page editing & moderation','Edit captions, rotate, hide, restore or delete uploads.','social.manage'],['User account management','Create preview accounts and assign website permissions.','users.manage'],['Homepage content editor','Update the slogan, introduction and featured video.','homepage.manage'],['Website theme studio','Select from ten complete visual designs.','themes.manage'],['Website content briefs','Prepare changes for programmes, partners, gallery and contact sections.','content.manage'],['Active-user overview','View the current local preview session.','users.monitor'],['Administration directory','Review the available management workspaces.','admin.directory']];
     const dir=$('#adminFunctionDirectory');if(dir){dir.replaceChildren();funcs.forEach(([n,d,p])=>{const card=document.createElement('article');card.className='admin-function-card';const h=document.createElement('h4');h.textContent=n;const desc=document.createElement('p');desc.textContent=d;const tag=document.createElement('em');tag.textContent=`MASTER ADMIN · ${p}`;card.append(h,desc,tag);dir.append(card);});}
     $('#onlineUserCount').textContent='1';$('#activeUserList').textContent='lejwe-lathuso · Active now (local preview session)';
     const users=JSON.parse(localStorage.getItem('lejwe-demo-users')||'[]');$('#managedUserCount').textContent=users.length;
@@ -81,8 +81,8 @@ if (!configReady) {
     const el=document.createElement(previewType==='video'?'video':'img');el.src=previewObjectUrl;
     if(previewType==='video'){el.controls=true;el.muted=true;el.playsInline=true;el.preload='metadata';}
     else{el.alt=$('#postCaption')?.value.trim()||'Community update preview';}
-    el.style.width='100%';el.style.height='auto';el.style.aspectRatio='4 / 3';el.style.maxHeight='520px';
-    el.style.objectFit=(rotation%180)?'contain':($('#postFit')?.value||'cover');
+    el.style.width='100%';el.style.height='auto';el.style.aspectRatio='16 / 9';el.style.maxHeight='none';
+    el.style.objectFit=previewType==='video'?'contain':((rotation%180)?'contain':($('#postFit')?.value||'cover'));
     el.style.objectPosition=$('#postPosition')?.value||'center';
     el.style.transform=`rotate(${rotation}deg)`;el.style.transformOrigin='center center';
     frame.append(el);
@@ -208,7 +208,7 @@ if (!configReady) {
   const createManagedUser = httpsCallable(functions, 'createManagedUser');
   const updateManagedUser = httpsCallable(functions, 'updateManagedUser');
   const listManagedUsers = httpsCallable(functions, 'listManagedUsers');
-  const allowedThemes = new Set(['sage', 'canopy', 'golden', 'sunset', 'azure', 'orchid', 'clay', 'modern']);
+  const allowedThemes = new Set(['sage', 'canopy', 'golden', 'vivid', 'horizon', 'woodland', 'digital', 'rosewater', 'coastal', 'midnight']);
   const sharedThemeRef = doc(db, 'siteSettings', 'theme');
   let sharedTheme = 'sage';
   let themeWriteInProgress = false;
