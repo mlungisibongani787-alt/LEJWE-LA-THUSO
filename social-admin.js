@@ -30,8 +30,8 @@ const configReady = firebaseConfig && firebaseConfig.apiKey &&
 if (!configReady) {
   // LOCAL PREVIEW ONLY: browser-local demo, never a production authentication system.
   const DEMO_USERNAME='lejwe-lathuso', DEMO_PASSWORD='10111';
-  const validThemes=['sage','canopy','golden','vivid','horizon','woodland','digital','rosewater','coastal','midnight'];
-  const themeNames={sage:'Sage Garden',canopy:'Canopy Contrast',golden:'Golden Glow',vivid:'Vivid Spectrum',horizon:'Clear Horizon',woodland:'Forest Sanctuary',digital:'Digital Bloom',rosewater:'Rosewater Charm',coastal:'Coastal Calm',midnight:'Midnight Luxe'};
+  const validThemes=['sage','canopy','vivid','horizon','rosewater','coastal','midnight'];
+  const themeNames={sage:'Sage',canopy:'Canopy Contrast',vivid:'Vivid Spectrum',horizon:'Clear Horizon',rosewater:'Rosewater Charm',coastal:'Coastal Calm',midnight:'Midnight Luxe'};
   const loginForm=$('#adminLoginForm'); let editingPostId=null, rotation=0, previewObjectUrl=null, previewBlob=null, previewType=null, homeVideoUrl=null, additionalHomeVideoUrls=[];
   const dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('lejwe-lathuso-preview',1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('posts'))db.createObjectStore('posts',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
   async function allPosts(){const db=await dbPromise;return new Promise((resolve,reject)=>{const r=db.transaction('posts').objectStore('posts').getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.createdAt-a.createdAt));r.onerror=()=>reject(r.error);});}
@@ -208,7 +208,7 @@ if (!configReady) {
   const createManagedUser = httpsCallable(functions, 'createManagedUser');
   const updateManagedUser = httpsCallable(functions, 'updateManagedUser');
   const listManagedUsers = httpsCallable(functions, 'listManagedUsers');
-  const allowedThemes = new Set(['sage', 'canopy', 'golden', 'vivid', 'horizon', 'woodland', 'digital', 'rosewater', 'coastal', 'midnight']);
+  const allowedThemes = new Set(['sage', 'canopy', 'vivid', 'horizon', 'rosewater', 'coastal', 'midnight']);
   const sharedThemeRef = doc(db, 'siteSettings', 'theme');
   let sharedTheme = 'sage';
   let themeWriteInProgress = false;
