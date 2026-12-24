@@ -41,6 +41,12 @@ if (!configReady) {
   const setTheme=(theme)=>{if(!validThemes.includes(theme))theme='sage';document.documentElement.dataset.theme=theme;localStorage.setItem('lejwe-site-theme',theme);const sel=$('#adminThemeSelect');if(sel)sel.value=theme;const st=$('#adminThemeStatus');if(st)st.textContent=`${themeNames[theme]} is active in this browser preview. Firebase is required to publish it to other devices.`;};
   function setWorkspace(name){document.querySelectorAll('.admin-workspace').forEach(p=>p.classList.toggle('active',p.id===`adminWorkspace${name[0].toUpperCase()}${name.slice(1)}`));document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));}
   document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>setWorkspace(b.dataset.adminTab)));
+  document.querySelectorAll('[data-page-workspace]').forEach(button=>button.addEventListener('click',()=>{
+    const workspace=button.dataset.pageWorkspace;
+    setWorkspace(workspace);
+    const target=document.getElementById(button.dataset.pageTarget);
+    if(target){target.scrollIntoView({behavior:'smooth',block:'center'});if(target.matches('input,textarea,select,button')){window.setTimeout(()=>target.focus({preventScroll:true}),350);}}
+  }));
   const previewNotice=document.createElement('div');previewNotice.className='fineprint';previewNotice.style.cssText='padding:12px 14px;margin:14px 0;border:1px solid #d6b45b;border-radius:12px;background:#fff8df;color:#5c4a1d';previewNotice.textContent='LOCAL PREVIEW MODE — media, accounts and content changes are saved only in this browser. This temporary login is for visual testing only. Connect Firebase before publishing.';
   if(loginForm){loginForm.querySelectorAll('input,button').forEach(x=>x.disabled=false);}
   authMessage.textContent='Preview sign-in is available. Use the temporary demonstration credentials to explore the control centre.';
