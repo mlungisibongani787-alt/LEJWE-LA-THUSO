@@ -67,3 +67,6 @@ The administration theme studio includes eight distinct designs: Sage Garden and
 
 ## Website themes
 The visual theme studio includes ten options: Sage Garden, Canopy Contrast, Golden Glow, Vivid Spectrum, Clear Horizon, Forest Sanctuary, Digital Bloom, Rosewater Charm, Coastal Calm and Midnight Luxe. The Master Admin theme selector applies the palette locally in preview mode or publishes the selected theme through the configured Firebase site setting.
+
+### Administration navigation
+The Administration Control Centre now separates the seven public website pages from utility tools. Choose a page in the Website Pages row to open the matching editing workspace; Social Page, Users & Access, Website Themes and Function Directory are in Administration Tools. Contact details include email and can be removed from the public contact panel by using the corresponding remove control and saving.

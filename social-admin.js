@@ -39,20 +39,45 @@ if (!configReady) {
   async function removePost(id){const db=await dbPromise;return new Promise((resolve,reject)=>{const r=db.transaction('posts','readwrite').objectStore('posts').delete(id);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});}
   const makeMedia=(post,preview=false)=>{const el=document.createElement(post.mediaType==='video'?'video':'img');const url=URL.createObjectURL(post.mediaBlob);el.src=url;if(post.mediaType==='video'){el.controls=true;el.playsInline=true;el.preload='metadata';}else{el.alt=post.caption||'Community update';el.loading='lazy';}el.style.transform=`rotate(${post.rotation||0}deg)`;el.style.aspectRatio='16 / 9';el.style.width='100%';el.style.height='auto';el.style.objectFit=post.mediaType==='video'?'contain':(((post.rotation||0)%180)?'contain':(post.fit||'cover'));el.style.objectPosition=post.position||'center';return el;};
   const setTheme=(theme)=>{if(!validThemes.includes(theme))theme='sage';document.documentElement.dataset.theme=theme;localStorage.setItem('lejwe-site-theme',theme);const sel=$('#adminThemeSelect');if(sel)sel.value=theme;const st=$('#adminThemeStatus');if(st)st.textContent=`${themeNames[theme]} is active in this browser preview. Firebase is required to publish it to other devices.`;};
-  function setWorkspace(name){document.querySelectorAll('.admin-workspace').forEach(p=>p.classList.toggle('active',p.id===`adminWorkspace${name[0].toUpperCase()}${name.slice(1)}`));document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));}
+  function setWorkspace(name){
+    document.querySelectorAll('.admin-workspace').forEach(p=>p.classList.toggle('active',p.id===`adminWorkspace${name[0].toUpperCase()}${name.slice(1)}`));
+    document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
+    document.querySelectorAll('[data-admin-page]').forEach(b=>b.classList.remove('active'));
+  }
+  function setPageView(page){
+    const workspaceMap={home:'homepage',about:'sitecontent',programmes:'settings',impact:'sitecontent',partners:'sitecontent',contact:'sitecontent',donate:'settings'};
+    setWorkspace(workspaceMap[page]||'homepage');
+    document.querySelectorAll('[data-admin-page]').forEach(b=>b.classList.toggle('active',b.dataset.adminPage===page));
+    const site=$('#adminWorkspaceSitecontent'), settings=$('#adminWorkspaceSettings');
+    if(site){
+      const fieldGroups={about:['editOrgName','editHistory','editUpdatedDate'],impact:['editImpactValue0','editImpactLabel0','editImpactValue1','editImpactLabel1','editImpactValue2','editImpactLabel2'],contact:['editPhone','editCell','editFax','editEmail','editAddress','editRegistration']};
+      site.querySelectorAll('#siteDetailsForm .field').forEach(f=>{const input=f.querySelector('input,textarea,select');f.hidden=!(fieldGroups[page]||[]).includes(input?.id);});
+      const saveForm=site.querySelector('#siteDetailsForm'); if(saveForm)saveForm.hidden=page==='partners';
+      const partner=site.querySelector('.partner-upload-form');if(partner)partner.hidden=page!=='partners';
+      const other=site.querySelector('.admin-panel-card:not(#siteDetailsForm):not(.partner-upload-form)');if(other)other.hidden=true;
+      const title=site.querySelector('.admin-workspace-title h3');if(title)title.textContent=({about:'About page content',impact:'Impact page content',partners:'Partners page content',contact:'Contact page content'})[page]||'Page content editor';
+      const desc=site.querySelector('.admin-workspace-title p');if(desc)desc.textContent=({about:'Edit the organisation identity and history shown on the About page.',impact:'Edit the impact figures and their descriptions shown on the Impact page.',partners:'Add, update, reorder or remove partner names and logos.',contact:'Manage every public contact detail, including telephone, cellphone, fax, email and address.'})[page]||'';
+    }
+    if(settings){
+      const donate=$('#donateAdminShortcut'),programme=$('#programmesAdminCard');
+      if(donate)donate.hidden=page!=='donate';
+      if(programme)programme.hidden=page!=='programmes';
+      settings.querySelectorAll('.admin-settings-grid').forEach(el=>el.hidden=page!=='programmes');
+      settings.querySelectorAll('.admin-settings-grid .admin-brief-form').forEach(el=>{el.hidden=page!=='programmes'||el.id!=='programmesAdminCard';});
+      const title=settings.querySelector('.admin-workspace-title h3');if(title)title.textContent=page==='donate'?'Donate page editor':'Programmes page editor';
+      const desc=settings.querySelector('.admin-workspace-title p');if(desc)desc.textContent=page==='donate'?'Manage donation information and contribution details.':'Manage programmes and services content.';
+    }
+    const target=workspaceMap[page]==='sitecontent'?(page==='partners'?$('#partnerUploadForm'):page==='about'?$('#editOrgName'):page==='impact'?$('#editImpactValue0'):$('#editEmail')):page==='programmes'?$('#programmesPrompt'):page==='donate'?$('#donatePrompt'):$('#homepageContentForm');
+    target?.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
   document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>setWorkspace(b.dataset.adminTab)));
-  document.querySelectorAll('[data-page-workspace]').forEach(button=>button.addEventListener('click',()=>{
-    const workspace=button.dataset.pageWorkspace;
-    setWorkspace(workspace);
-    const target=document.getElementById(button.dataset.pageTarget);
-    if(target){target.scrollIntoView({behavior:'smooth',block:'center'});if(target.matches('input,textarea,select,button')){window.setTimeout(()=>target.focus({preventScroll:true}),350);}}
-  }));
+  document.querySelectorAll('[data-admin-page]').forEach(b=>b.addEventListener('click',()=>setPageView(b.dataset.adminPage)));
   const previewNotice=document.createElement('div');previewNotice.className='fineprint';previewNotice.style.cssText='padding:12px 14px;margin:14px 0;border:1px solid #d6b45b;border-radius:12px;background:#fff8df;color:#5c4a1d';previewNotice.textContent='LOCAL PREVIEW MODE — media, accounts and content changes are saved only in this browser. This temporary login is for visual testing only. Connect Firebase before publishing.';
   if(loginForm){loginForm.querySelectorAll('input,button').forEach(x=>x.disabled=false);}
   authMessage.textContent='Preview sign-in is available. Use the temporary demonstration credentials to explore the control centre.';
   socialStatus.textContent='Community posts published in this preview appear immediately below and are stored in this browser.';
-  function showDashboard(){loginPanel?.classList.add('hidden');dashboard?.classList.remove('hidden');$('#masterAdminPanel')?.classList.remove('hidden');dashboard?.prepend(previewNotice);$('#adminAuthMessage').textContent='';setWorkspace('social');
-    const funcs=[['Social Page publishing','Upload, caption and publish photographs or videos.','social.publish'],['Social Page editing & moderation','Edit captions, rotate, hide, restore or delete uploads.','social.manage'],['User account management','Create preview accounts and assign website permissions.','users.manage'],['Homepage content editor','Update the slogan, introduction and featured video.','homepage.manage'],['Website theme studio','Select from ten complete visual designs.','themes.manage'],['Website content briefs','Prepare changes for programmes, partners, gallery and contact sections.','content.manage'],['Active-user overview','View the current local preview session.','users.monitor'],['Administration directory','Review the available management workspaces.','admin.directory']];
+  function showDashboard(){loginPanel?.classList.add('hidden');dashboard?.classList.remove('hidden');$('#masterAdminPanel')?.classList.remove('hidden');dashboard?.prepend(previewNotice);$('#adminAuthMessage').textContent='';setPageView('home');
+    const funcs=[['Social Page publishing','Upload, caption and publish photographs or videos.','social.publish'],['Social Page editing & moderation','Edit captions, rotate, hide, restore or delete uploads.','social.manage'],['User account management','Create preview accounts and assign website permissions.','users.manage'],['Homepage content editor','Update the slogan, introduction and featured video.','homepage.manage'],['Website theme studio','Select from the seven approved website themes.','themes.manage'],['Page content management','Open each website page from the page tabs and edit its relevant content.','content.manage'],['Active-user overview','View the current local preview session.','users.monitor'],['Administration directory','Review the available management workspaces.','admin.directory']];
     const dir=$('#adminFunctionDirectory');if(dir){dir.replaceChildren();funcs.forEach(([n,d,p])=>{const card=document.createElement('article');card.className='admin-function-card';const h=document.createElement('h4');h.textContent=n;const desc=document.createElement('p');desc.textContent=d;const tag=document.createElement('em');tag.textContent=`MASTER ADMIN · ${p}`;card.append(h,desc,tag);dir.append(card);});}
     $('#onlineUserCount').textContent='1';$('#activeUserList').textContent='lejwe-lathuso · Active now (local preview session)';
     const users=JSON.parse(localStorage.getItem('lejwe-demo-users')||'[]');$('#managedUserCount').textContent=users.length;
@@ -141,7 +166,7 @@ if (!configReady) {
     $('#homeContentStatus').textContent='Homepage slogan and introduction updated in this browser preview. Featured and additional homepage videos are saved in this browser. Shared publishing requires Firebase/storage integration.';});
   $('#adminThemeSelect')?.addEventListener('change',e=>setTheme(e.target.value));
   document.querySelectorAll('.admin-brief-form').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();const ta=form.querySelector('textarea'),status=form.querySelector('p');const key='lejwe-brief-'+ta.id;localStorage.setItem(key,ta.value);status.textContent='Content brief saved in this browser preview. Apply the requested content changes before publishing.';}));
-  const siteDetailsFields=['editOrgName','editPhone','editCell','editEmail','editAddress','editRegistration','editHistory','editUpdatedDate','editImpactValue0','editImpactLabel0','editImpactValue1','editImpactLabel1','editImpactValue2','editImpactLabel2'];
+  const siteDetailsFields=['editOrgName','editPhone','editCell','editFax','editEmail','editAddress','editRegistration','editHistory','editUpdatedDate','editImpactValue0','editImpactLabel0','editImpactValue1','editImpactLabel1','editImpactValue2','editImpactLabel2'];
   function applySiteDetails(data){
     if(!data)return;
     const set=(id,value)=>{const el=document.getElementById(id);if(el&&value!==undefined&&value!==null)el.value=value;};
@@ -161,15 +186,13 @@ if (!configReady) {
       const duplicate=document.querySelectorAll('.metrics-grid .metric[aria-hidden="true"]')[i];
       if(duplicate){const duplicateNumber=duplicate.querySelector('strong'),duplicateLabel=duplicate.querySelector('span');if(duplicateNumber&&value!=='')duplicateNumber.textContent=Math.max(0,Math.floor(Number(value)||0)).toLocaleString('en-ZA');if(duplicateLabel&&label)duplicateLabel.textContent=label;}
     }
-    const topPhone=document.querySelector('.topbar-tools a[href^="tel:"]');
-    const footerPhone=document.querySelector('.footer-links a[href^="tel:"]');
     const contactPanel=document.querySelector('.contact-panel');
-    if(topPhone&&data.editPhone){topPhone.textContent=data.editPhone;topPhone.href='tel:'+data.editPhone.replace(/[^+0-9]/g,'');}
-    if(footerPhone&&data.editPhone){footerPhone.textContent=data.editPhone;footerPhone.href='tel:'+data.editPhone.replace(/[^+0-9]/g,'');}
-    const cellLink=[...document.querySelectorAll('a[href^="tel:"]')].find(a=>a.textContent.includes('073')||a.textContent.includes('238'));
-    if(cellLink&&data.editCell){cellLink.textContent=data.editCell;cellLink.href='tel:'+data.editCell.replace(/[^+0-9]/g,'');}
-    const emailLinks=[...document.querySelectorAll('a[href^="mailto:"]')];emailLinks.forEach(a=>{if(data.editEmail){a.textContent=data.editEmail;a.href='mailto:'+data.editEmail;}});
-    if(contactPanel){const lines=contactPanel.querySelectorAll('.contact-line');if(lines[0]&&data.editAddress){const strong=lines[0].querySelector('strong');lines[0].replaceChildren(strong||document.createElement('strong'));lines[0].append(document.createElement('br'),document.createTextNode(data.editAddress));}if(lines[4]&&data.editRegistration){const strong=lines[4].querySelector('strong');lines[4].replaceChildren(strong||document.createElement('strong'));lines[4].append(document.createElement('br'),document.createTextNode(data.editRegistration));}}
+    if(contactPanel){
+      const lines=[...contactPanel.querySelectorAll('.contact-line')];
+      const entries=[['Physical address',data.editAddress],['Telephone',data.editPhone],['Cell',data.editCell],['Fax',data.editFax],['Email',data.editEmail],['Registration',data.editRegistration]];
+      entries.forEach(([label,value],i)=>{const line=lines[i];if(!line)return;line.hidden=!String(value||'').trim();const strong=line.querySelector('strong')||document.createElement('strong');strong.textContent=label;line.replaceChildren(strong);if(value){line.append(document.createElement('br'));if(label==='Email'){const a=document.createElement('a');a.href='mailto:'+value;a.textContent=value;line.append(a);}else if(label==='Telephone'||label==='Cell'){const a=document.createElement('a');a.href='tel:'+String(value).replace(/[^+0-9]/g,'');a.textContent=value;line.append(a);}else line.append(document.createTextNode(value));}});
+    }
+    document.querySelectorAll('a[href^="mailto:"]').forEach(a=>{if(data.editEmail){a.textContent=data.editEmail;a.href='mailto:'+data.editEmail;}else if(a.closest('.contact-panel'))a.closest('.contact-line').hidden=true;});
     if(data.editOrgName){document.querySelectorAll('.contact-panel h3').forEach(el=>el.textContent=data.editOrgName);}
     if(data.editHistory){const card=[...document.querySelectorAll('.doc-card')].find(el=>el.textContent.includes('Our history and journey'));if(card){const para=card.querySelector('p');if(para)para.textContent=data.editHistory;}}
   }
@@ -191,6 +214,10 @@ if (!configReady) {
     await savePost({id:`partner-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,kind:'partner',mediaBlob:file,mediaType:'image',caption:name,createdAt:Date.now(),published:true,hidden:false,rotation:0,fit:'contain',position:'center'});
     e.target.reset();$('#partnerUploadStatus').textContent=`${name} added to the Partners section in this browser preview.`;await renderPartnerUploads();
   });
+  document.querySelectorAll('[data-clear-field]').forEach(button=>button.addEventListener('click',()=>{
+    const field=$('#'+button.dataset.clearField);if(!field)return;field.value='';
+    const form=$('#siteDetailsForm');if(form){const data={};siteDetailsFields.forEach(id=>data[id]=$('#'+id)?.value.trim()||'');localStorage.setItem('lejwe-site-details',JSON.stringify(data));applySiteDetails(data);$('#siteDetailsStatus').textContent='Contact detail removed from the public website in this browser preview.';}
+  }));
   const loginFormDummy = null;
   loginForm?.addEventListener('submit',e=>{e.preventDefault();const u=$('#adminEmail').value.trim().toLowerCase(),p=$('#adminPassword').value;if(u===DEMO_USERNAME&&p===DEMO_PASSWORD){authMessage.textContent='Preview login successful.';showDashboard();}else authMessage.textContent='Incorrect preview username or password.';});
   $('#adminLogout')?.addEventListener('click',()=>{dashboard?.classList.add('hidden');loginPanel?.classList.remove('hidden');$('#adminPassword').value='';authMessage.textContent='You have signed out of the local preview.';});

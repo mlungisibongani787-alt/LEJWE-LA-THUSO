@@ -158,3 +158,9 @@
 - Improved number and label contrast with the homepage green palette and bright text.
 - Removed internal editorial notes and the presentation-milestone disclaimer from the public page.
 - Kept the ticker running while the pointer is over the cards or text.
+
+## Administration navigation and contact editor update
+- Replaced the duplicate quick-access shortcuts and overlapping workspace tabs with one clear Website Pages navigation row (Home, About, Programmes, Impact, Partners, Contact and Donate) and a separate Administration Tools row.
+- Each page selection now opens its corresponding workspace and filters the editor so unrelated page fields and cards are hidden.
+- Contact editing now explicitly includes email, telephone, cellphone, fax, address and registration details. Contact details can be cleared from the public contact panel, including removing the email address.
+- Corrected the public contact panel field mapping so email and registration information remain in their correct rows.
