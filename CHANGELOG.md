@@ -1,3 +1,11 @@
+## 2026-12-24 — Editable impact figures and partner administration
+- Rebuilt the three headline impact figures as distinct, rounded blocks in a continuous right-to-left loop; each number also enters with a subtle vertical rise. The motion pauses on hover/focus and respects reduced-motion preferences.
+- Added administration fields for all three impact values and their descriptions. Saved values update both the visible blocks and the repeated loop cards.
+- Removed partner placeholder cards and all public-facing “to be confirmed” editorial notes. Existing Nebula Group and Cashbuild cards remain.
+- Added a partner logo and name uploader in the local-preview administration workspace, with public display and delete controls.
+- Kept the existing homepage featured video unchanged.
+- Reminder: local-preview content and uploaded partner logos are stored in that browser only until the Foundation Firebase project and shared content/storage service are configured.
+
 # Changelog
 
 ## 2026-12-15 — Master Admin Control Centre and expanded green design themes
@@ -109,3 +117,19 @@
 - Added six contrasting non-green visual themes: Ocean Blue, Terracotta & Clay, Lavender & Plum, Coastal Sand, Midnight Navy, and Rose & Charcoal.
 - Expanded the theme selector and local preview theme registry from 12 to 18 themes. All new themes include distinct layout and typography treatments as well as colour palettes.
 - Local preview data remains browser-specific. Shared media publishing and cross-device theme synchronisation still require Firebase configuration and deployment.
+
+## 2026-12-24 — Foundation content and administration update
+- Repositioned the homepage introduction around community development, youth empowerment and practical skills development.
+- Reordered programme cards: Community Development, Youth Empowerment & Skills Development, ECD, then Feeding & Nutrition.
+- Added digital skills programme figures from the supplied ICT presentation (62 graduates, 20 currently training, 114 awaiting placement; 10 laptops noted separately).
+- Removed the Trevor Noah Foundation partner listing and its logo asset; placed Nebula first and added Healing Africa Foundation and Bolo World Logistics, with further partner relationships marked for confirmation.
+- Removed the old organisational profile PDF from the public-facing site and replaced its card with an organisational history placeholder pending Angeline's verified history.
+- Added an administration workspace for organisation/contact details, registration details, history and date fields. Existing Social Page upload tools remain available for photographs and videos.
+- Preserved the existing homepage featured video and source asset unchanged.
+- Note: the supplied Firebase configuration still contains placeholder credentials. Shared, cross-device publishing and secure production administration require the Foundation's Firebase project credentials and deployment of the corresponding Firebase rules/functions. Local preview edits are browser-local until that setup is completed.
+
+## Theme studio refresh
+- Retained Sage Garden and Canopy Contrast as the two original preferred themes.
+- Replaced the remaining theme choices with six more visually distinct designs: Golden Glow, Sunset Bloom, Azure Serenity, Orchid Radiance, Terracotta Bloom and Modern Earth.
+- Updated the local administration preview and Firebase-backed theme allow-list to use the same eight theme options.
+- Added a warm gold-and-ivory theme with deep brown accents.

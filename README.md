@@ -54,3 +54,12 @@ The homepage has a discreet soccer-ball administration entry point. Configure Fi
 
 ### Website themes and Master Admin entry
 Choose from six green colour palettes using the Website theme selector in the top bar. The selection is remembered in the current browser. The discreet soccer-ball Master Admin sign-in button is placed at the bottom of the homepage footer and does not float over page content. Configure `masterAdminEmail` in `firebase-config.js` to map the `lejwe-lathuso` username to the provisioned Firebase Authentication account. Never place passwords in source files.
+
+## Administration and content updates
+The administration area includes Social Page photo/video publishing, homepage content controls, theme controls, user/permission management, and a Site-wide Details workspace for the organisation name, telephone, cellphone, email, physical address, registration details, history and dates. The homepage featured video was intentionally left unchanged; administrators can use the homepage video upload control when they are ready to replace it.
+
+**Production publishing requirement:** `firebase-config.js` in this package still contains placeholder Firebase values. Until the Foundation's Firebase project configuration is supplied and the Firebase security rules/functions are deployed, preview content changes and preview accounts are not shared across devices. Do not treat the local preview login as production authentication.
+
+## Website theme collection
+
+The administration theme studio includes eight distinct designs: Sage Garden and Canopy Contrast (the retained favourites), plus Golden Glow, Sunset Bloom, Azure Serenity, Orchid Radiance, Terracotta Bloom and Modern Earth. The theme selection updates the full site palette and selected visual treatments. The Golden Glow theme uses a warm ivory, rich gold and deep brown palette.

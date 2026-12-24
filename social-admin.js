@@ -30,8 +30,8 @@ const configReady = firebaseConfig && firebaseConfig.apiKey &&
 if (!configReady) {
   // LOCAL PREVIEW ONLY: browser-local demo, never a production authentication system.
   const DEMO_USERNAME='lejwe-lathuso', DEMO_PASSWORD='10111';
-  const validThemes=['sage','emerald','olive','mint','moss','jade','botanical','canopy','ecoluxe','heritage','meadow','forestnight','ocean','terracotta','lavender','coastal','midnight','rose'];
-  const themeNames={sage:'Sage Garden',emerald:'Emerald Grove',olive:'Olive & Cream',mint:'Mint & Forest',moss:'Moss & Sand',jade:'Jade & Ivory',botanical:'Botanical Editorial',canopy:'Canopy Contrast',ecoluxe:'Eco Luxe',heritage:'Heritage Green',meadow:'Meadow Mosaic',forestnight:'Forest Night',ocean:'Ocean Blue',terracotta:'Terracotta & Clay',lavender:'Lavender & Plum',coastal:'Coastal Sand',midnight:'Midnight Navy',rose:'Rose & Charcoal'};
+  const validThemes=['sage','canopy','golden','sunset','azure','orchid','clay','modern'];
+  const themeNames={sage:'Sage Garden',canopy:'Canopy Contrast',golden:'Golden Glow',sunset:'Sunset Bloom',azure:'Azure Serenity',orchid:'Orchid Radiance',clay:'Terracotta Bloom',modern:'Modern Earth'};
   const loginForm=$('#adminLoginForm'); let editingPostId=null, rotation=0, previewObjectUrl=null, previewBlob=null, previewType=null, homeVideoUrl=null, additionalHomeVideoUrls=[];
   const dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('lejwe-lathuso-preview',1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('posts'))db.createObjectStore('posts',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
   async function allPosts(){const db=await dbPromise;return new Promise((resolve,reject)=>{const r=db.transaction('posts').objectStore('posts').getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.createdAt-a.createdAt));r.onerror=()=>reject(r.error);});}
@@ -46,15 +46,30 @@ if (!configReady) {
   authMessage.textContent='Preview sign-in is available. Use the temporary demonstration credentials to explore the control centre.';
   socialStatus.textContent='Community posts published in this preview appear immediately below and are stored in this browser.';
   function showDashboard(){loginPanel?.classList.add('hidden');dashboard?.classList.remove('hidden');$('#masterAdminPanel')?.classList.remove('hidden');dashboard?.prepend(previewNotice);$('#adminAuthMessage').textContent='';setWorkspace('social');
-    const funcs=[['Social Page publishing','Upload, caption and publish photographs or videos.','social.publish'],['Social Page editing & moderation','Edit captions, rotate, hide, restore or delete uploads.','social.manage'],['User account management','Create preview accounts and assign website permissions.','users.manage'],['Homepage content editor','Update the slogan, introduction and featured video.','homepage.manage'],['Website theme studio','Select from 12 complete visual designs.','themes.manage'],['Website content briefs','Prepare changes for programmes, partners, gallery and contact sections.','content.manage'],['Active-user overview','View the current local preview session.','users.monitor'],['Administration directory','Review the available management workspaces.','admin.directory']];
+    const funcs=[['Social Page publishing','Upload, caption and publish photographs or videos.','social.publish'],['Social Page editing & moderation','Edit captions, rotate, hide, restore or delete uploads.','social.manage'],['User account management','Create preview accounts and assign website permissions.','users.manage'],['Homepage content editor','Update the slogan, introduction and featured video.','homepage.manage'],['Website theme studio','Select from eight complete visual designs.','themes.manage'],['Website content briefs','Prepare changes for programmes, partners, gallery and contact sections.','content.manage'],['Active-user overview','View the current local preview session.','users.monitor'],['Administration directory','Review the available management workspaces.','admin.directory']];
     const dir=$('#adminFunctionDirectory');if(dir){dir.replaceChildren();funcs.forEach(([n,d,p])=>{const card=document.createElement('article');card.className='admin-function-card';const h=document.createElement('h4');h.textContent=n;const desc=document.createElement('p');desc.textContent=d;const tag=document.createElement('em');tag.textContent=`MASTER ADMIN · ${p}`;card.append(h,desc,tag);dir.append(card);});}
     $('#onlineUserCount').textContent='1';$('#activeUserList').textContent='lejwe-lathuso · Active now (local preview session)';
     const users=JSON.parse(localStorage.getItem('lejwe-demo-users')||'[]');$('#managedUserCount').textContent=users.length;
     const theme=localStorage.getItem('lejwe-site-theme')||'sage';setTheme(theme);
-    $('#homeSlogan').value=localStorage.getItem('lejwe-home-slogan')||'Stronger roots. Brighter futures. Together.';$('#homeEyebrow').value=localStorage.getItem('lejwe-home-eyebrow')||'Rooted in community. Growing together.';$('#homeIntro').value=localStorage.getItem('lejwe-home-intro')||'Standing alongside children, young people and families in Dobsonville and Meadowlands — nurturing early learning, providing food support, empowering youth and building stronger communities across Soweto.';renderUsers();renderAdminPosts();renderPublicPosts();
+    $('#homeSlogan').value=localStorage.getItem('lejwe-home-slogan')||'Stronger roots. Brighter futures. Together.';$('#homeEyebrow').value=localStorage.getItem('lejwe-home-eyebrow')||'Rooted in community. Growing together.';$('#homeIntro').value=localStorage.getItem('lejwe-home-intro')||'Standing alongside children, young people and families in Dobsonville and Meadowlands — nurturing early learning, providing food support, empowering youth and building stronger communities across Soweto.';renderUsers();renderAdminPosts();renderPublicPosts();renderPartnerUploads();
   }
-  async function renderPublicPosts(){if(!feed)return;feed.replaceChildren();const posts=await allPosts();const visible=posts.filter(p=>p.published&&!p.hidden&&p.kind!=='homepage');for(const p of visible){const card=document.createElement('article');card.className='social-post';card.append(makeMedia(p));if(p.caption){const cap=document.createElement('p');cap.className='post-caption';cap.textContent=p.caption;card.append(cap);}const actions=document.createElement('div');actions.className='post-actions';const like=document.createElement('button');like.type='button';like.className='like-button';const liked=(JSON.parse(localStorage.getItem('lejwe-liked-posts')||'[]')).includes(p.id);like.textContent=liked?'♥ Liked':'♡ Like';const count=document.createElement('span');count.className='post-meta';count.textContent=`${p.likes||0} likes`;like.addEventListener('click',async()=>{const ids=JSON.parse(localStorage.getItem('lejwe-liked-posts')||'[]');const now=ids.includes(p.id);const next=now?ids.filter(x=>x!==p.id):[...ids,p.id];localStorage.setItem('lejwe-liked-posts',JSON.stringify(next));p.likes=Math.max(0,(p.likes||0)+(now?-1:1));await savePost(p);renderPublicPosts();});actions.append(like,count);card.append(actions);feed.append(card);}if(!visible.length){const empty=document.createElement('p');empty.className='fineprint';empty.textContent='No community posts have been published yet. New posts will appear here as soon as the administrator publishes them.';feed.append(empty);}const c=$('#adminPostCount');if(c)c.textContent=posts.filter(p=>p.kind!=='homepage').length;}
-  async function renderAdminPosts(){const list=$('#adminPostList');if(!list)return;list.replaceChildren();const posts=(await allPosts()).filter(p=>p.kind!=='homepage');if(!posts.length){list.textContent='No pictures or videos have been uploaded yet.';return;}for(const p of posts){const card=document.createElement('article');card.className='admin-managed-post';card.append(makeMedia(p));const body=document.createElement('div');const title=document.createElement('strong');title.textContent=p.mediaType==='video'?'Video story':'Photo story';const caption=document.createElement('p');caption.textContent=p.caption||'No caption added';const status=document.createElement('span');status.className=p.hidden?'post-hidden-label':'fineprint';status.textContent=p.hidden?'Hidden from visitors':p.published?'Published':'Draft';const actions=document.createElement('div');actions.className='admin-post-actions';const btn=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn btn-outline';b.textContent=label;b.addEventListener('click',fn);return b;};actions.append(btn('Edit',()=>loadPostForEdit(p)),btn(p.hidden?'Show':'Hide',async()=>{p.hidden=!p.hidden;await savePost(p);renderAdminPosts();renderPublicPosts();}),btn('Delete',async()=>{if(confirm('Permanently delete this uploaded story?')){await removePost(p.id);renderAdminPosts();renderPublicPosts();}}));body.append(title,caption,status,actions);card.append(body);list.append(card);}}
+  async function renderPublicPosts(){if(!feed)return;feed.replaceChildren();const posts=await allPosts();const visible=posts.filter(p=>p.published&&!p.hidden&&p.kind!=='homepage'&&p.kind!=='partner');for(const p of visible){const card=document.createElement('article');card.className='social-post';card.append(makeMedia(p));if(p.caption){const cap=document.createElement('p');cap.className='post-caption';cap.textContent=p.caption;card.append(cap);}const actions=document.createElement('div');actions.className='post-actions';const like=document.createElement('button');like.type='button';like.className='like-button';const liked=(JSON.parse(localStorage.getItem('lejwe-liked-posts')||'[]')).includes(p.id);like.textContent=liked?'♥ Liked':'♡ Like';const count=document.createElement('span');count.className='post-meta';count.textContent=`${p.likes||0} likes`;like.addEventListener('click',async()=>{const ids=JSON.parse(localStorage.getItem('lejwe-liked-posts')||'[]');const now=ids.includes(p.id);const next=now?ids.filter(x=>x!==p.id):[...ids,p.id];localStorage.setItem('lejwe-liked-posts',JSON.stringify(next));p.likes=Math.max(0,(p.likes||0)+(now?-1:1));await savePost(p);renderPublicPosts();});actions.append(like,count);card.append(actions);feed.append(card);}if(!visible.length){const empty=document.createElement('p');empty.className='fineprint';empty.textContent='No community posts have been published yet. New posts will appear here as soon as the administrator publishes them.';feed.append(empty);}const c=$('#adminPostCount');if(c)c.textContent=posts.filter(p=>p.kind!=='homepage'&&p.kind!=='partner').length;}
+  async function renderPartnerUploads(){
+    const grid=$('.partner-grid');if(!grid)return;
+    grid.querySelectorAll('[data-uploaded-partner="true"]').forEach(el=>el.remove());
+    const partners=(await allPosts()).filter(p=>p.kind==='partner'&&p.published&&!p.hidden);
+    for(const p of partners){
+      const card=document.createElement('article');card.className='partner partner-logo partner-uploaded';card.dataset.uploadedPartner='true';
+      const img=document.createElement('img');img.src=URL.createObjectURL(p.mediaBlob);img.alt=`${p.caption} logo`;img.loading='lazy';
+      const name=document.createElement('span');name.textContent=p.caption;card.append(img,name);grid.append(card);
+    }
+    const adminList=$('#partnerAdminList');if(adminList){adminList.replaceChildren();
+      const all=(await allPosts()).filter(p=>p.kind==='partner');
+      if(!all.length){adminList.textContent='No partner logos uploaded yet.';return;}
+      for(const p of all){const row=document.createElement('article');row.className='admin-managed-post';const title=document.createElement('strong');title.textContent=p.caption;const status=document.createElement('span');status.className='fineprint';status.textContent=p.hidden?'Hidden':'Visible on website';const del=document.createElement('button');del.type='button';del.className='btn btn-outline';del.textContent='Delete';del.addEventListener('click',async()=>{if(confirm(`Delete ${p.caption} from the Partners section?`)){await removePost(p.id);await renderPartnerUploads();}});row.append(title,status,del);adminList.append(row);}
+    }
+  }
+  async function renderAdminPosts(){const list=$('#adminPostList');if(!list)return;list.replaceChildren();const posts=(await allPosts()).filter(p=>p.kind!=='homepage'&&p.kind!=='partner');if(!posts.length){list.textContent='No pictures or videos have been uploaded yet.';return;}for(const p of posts){const card=document.createElement('article');card.className='admin-managed-post';card.append(makeMedia(p));const body=document.createElement('div');const title=document.createElement('strong');title.textContent=p.mediaType==='video'?'Video story':'Photo story';const caption=document.createElement('p');caption.textContent=p.caption||'No caption added';const status=document.createElement('span');status.className=p.hidden?'post-hidden-label':'fineprint';status.textContent=p.hidden?'Hidden from visitors':p.published?'Published':'Draft';const actions=document.createElement('div');actions.className='admin-post-actions';const btn=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn btn-outline';b.textContent=label;b.addEventListener('click',fn);return b;};actions.append(btn('Edit',()=>loadPostForEdit(p)),btn(p.hidden?'Show':'Hide',async()=>{p.hidden=!p.hidden;await savePost(p);renderAdminPosts();renderPublicPosts();}),btn('Delete',async()=>{if(confirm('Permanently delete this uploaded story?')){await removePost(p.id);renderAdminPosts();renderPublicPosts();}}));body.append(title,caption,status,actions);card.append(body);list.append(card);}}
   function renderUsers(){const list=$('#managedUserList');if(!list)return;const users=JSON.parse(localStorage.getItem('lejwe-demo-users')||'[]');list.replaceChildren();if(!users.length){list.textContent='No additional preview accounts have been created.';return;}users.forEach((u,i)=>{const row=document.createElement('div');row.className='admin-user-row';const text=document.createElement('span');text.textContent=`${u.name} · ${u.email} · ${u.role} · ${u.permissions.join(', ')||'No functions assigned'}`;const del=document.createElement('button');del.type='button';del.className='btn btn-outline';del.textContent='Remove';del.addEventListener('click',()=>{const arr=JSON.parse(localStorage.getItem('lejwe-demo-users')||'[]');arr.splice(i,1);localStorage.setItem('lejwe-demo-users',JSON.stringify(arr));$('#managedUserCount').textContent=arr.length;renderUsers();});row.append(text,del);list.append(row);});}
   function renderEditorPreview(){
     const frame=$('#adminMediaPreviewFrame'); if(!frame)return;
@@ -120,11 +135,63 @@ if (!configReady) {
     $('#homeContentStatus').textContent='Homepage slogan and introduction updated in this browser preview. Featured and additional homepage videos are saved in this browser. Shared publishing requires Firebase/storage integration.';});
   $('#adminThemeSelect')?.addEventListener('change',e=>setTheme(e.target.value));
   document.querySelectorAll('.admin-brief-form').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();const ta=form.querySelector('textarea'),status=form.querySelector('p');const key='lejwe-brief-'+ta.id;localStorage.setItem(key,ta.value);status.textContent='Content brief saved in this browser preview. Apply the requested content changes before publishing.';}));
+  const siteDetailsFields=['editOrgName','editPhone','editCell','editEmail','editAddress','editRegistration','editHistory','editUpdatedDate','editImpactValue0','editImpactLabel0','editImpactValue1','editImpactLabel1','editImpactValue2','editImpactLabel2'];
+  function applySiteDetails(data){
+    if(!data)return;
+    const set=(id,value)=>{const el=document.getElementById(id);if(el&&value!==undefined&&value!==null)el.value=value;};
+    siteDetailsFields.forEach(id=>set(id,data[id]??''));
+    // Apply administrator-managed impact values and labels to the public blocks.
+    for(let i=0;i<3;i++){
+      const value=String(data['editImpactValue'+i]??'').trim();
+      const label=String(data['editImpactLabel'+i]??'').trim();
+      const numberEl=document.querySelector(`[data-impact-value="${i}"]`);
+      const labelEl=document.querySelector(`[data-impact-label="${i}"]`);
+      if(numberEl&&value!==''){
+        const safeValue=Math.max(0,Math.floor(Number(value)||0));
+        numberEl.dataset.count=String(safeValue);
+        numberEl.textContent=safeValue.toLocaleString('en-ZA');
+      }
+      if(labelEl&&label)labelEl.textContent=label;
+      const duplicate=document.querySelectorAll('.metrics-grid .metric[aria-hidden="true"]')[i];
+      if(duplicate){const duplicateNumber=duplicate.querySelector('strong'),duplicateLabel=duplicate.querySelector('span');if(duplicateNumber&&value!=='')duplicateNumber.textContent=Math.max(0,Math.floor(Number(value)||0)).toLocaleString('en-ZA');if(duplicateLabel&&label)duplicateLabel.textContent=label;}
+    }
+    const topPhone=document.querySelector('.topbar-tools a[href^="tel:"]');
+    const footerPhone=document.querySelector('.footer-links a[href^="tel:"]');
+    const contactPanel=document.querySelector('.contact-panel');
+    if(topPhone&&data.editPhone){topPhone.textContent=data.editPhone;topPhone.href='tel:'+data.editPhone.replace(/[^+0-9]/g,'');}
+    if(footerPhone&&data.editPhone){footerPhone.textContent=data.editPhone;footerPhone.href='tel:'+data.editPhone.replace(/[^+0-9]/g,'');}
+    const cellLink=[...document.querySelectorAll('a[href^="tel:"]')].find(a=>a.textContent.includes('073')||a.textContent.includes('238'));
+    if(cellLink&&data.editCell){cellLink.textContent=data.editCell;cellLink.href='tel:'+data.editCell.replace(/[^+0-9]/g,'');}
+    const emailLinks=[...document.querySelectorAll('a[href^="mailto:"]')];emailLinks.forEach(a=>{if(data.editEmail){a.textContent=data.editEmail;a.href='mailto:'+data.editEmail;}});
+    if(contactPanel){const lines=contactPanel.querySelectorAll('.contact-line');if(lines[0]&&data.editAddress){const strong=lines[0].querySelector('strong');lines[0].replaceChildren(strong||document.createElement('strong'));lines[0].append(document.createElement('br'),document.createTextNode(data.editAddress));}if(lines[4]&&data.editRegistration){const strong=lines[4].querySelector('strong');lines[4].replaceChildren(strong||document.createElement('strong'));lines[4].append(document.createElement('br'),document.createTextNode(data.editRegistration));}}
+    if(data.editOrgName){document.querySelectorAll('.contact-panel h3').forEach(el=>el.textContent=data.editOrgName);}
+    if(data.editHistory){const card=[...document.querySelectorAll('.doc-card')].find(el=>el.textContent.includes('Our history and journey'));if(card){const para=card.querySelector('p');if(para)para.textContent=data.editHistory;}}
+  }
+  const siteForm=$('#siteDetailsForm');
+  if(siteForm){
+    for(let i=0;i<3;i++){
+      const publicValue=document.querySelector(`[data-impact-value="${i}"]`)?.textContent?.replace(/[^0-9]/g,'')||['12','114','385'][i];
+      const publicLabel=document.querySelector(`[data-impact-label="${i}"]`)?.textContent||['ECD centres supported','Children fed daily','Community beneficiaries'][i];
+      const valueField=$('#editImpactValue'+i),labelField=$('#editImpactLabel'+i);
+      if(valueField&&!valueField.value)valueField.value=publicValue;
+      if(labelField&&!labelField.value)labelField.value=publicLabel;
+    }
+  }
+  if(siteForm){const saved=JSON.parse(localStorage.getItem('lejwe-site-details')||'null');if(saved)applySiteDetails(saved);siteForm.addEventListener('submit',e=>{e.preventDefault();const data={};siteDetailsFields.forEach(id=>data[id]=$('#'+id)?.value.trim()||'');localStorage.setItem('lejwe-site-details',JSON.stringify(data));applySiteDetails(data);$('#siteDetailsStatus').textContent='Site details saved in this browser preview. To publish these updates to every visitor, configure the Foundation Firebase project and deploy the shared content service.';});}
+  $('#partnerUploadForm')?.addEventListener('submit',async e=>{
+    e.preventDefault();const name=$('#partnerName').value.trim(),file=$('#partnerLogo').files?.[0];
+    if(!name||!file){$('#partnerUploadStatus').textContent='Enter the partner name and choose a logo image.';return;}
+    if(!file.type.startsWith('image/')){$('#partnerUploadStatus').textContent='Please choose an image file for the partner logo.';return;}
+    await savePost({id:`partner-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,kind:'partner',mediaBlob:file,mediaType:'image',caption:name,createdAt:Date.now(),published:true,hidden:false,rotation:0,fit:'contain',position:'center'});
+    e.target.reset();$('#partnerUploadStatus').textContent=`${name} added to the Partners section in this browser preview.`;await renderPartnerUploads();
+  });
+  const loginFormDummy = null;
   loginForm?.addEventListener('submit',e=>{e.preventDefault();const u=$('#adminEmail').value.trim().toLowerCase(),p=$('#adminPassword').value;if(u===DEMO_USERNAME&&p===DEMO_PASSWORD){authMessage.textContent='Preview login successful.';showDashboard();}else authMessage.textContent='Incorrect preview username or password.';});
   $('#adminLogout')?.addEventListener('click',()=>{dashboard?.classList.add('hidden');loginPanel?.classList.remove('hidden');$('#adminPassword').value='';authMessage.textContent='You have signed out of the local preview.';});
   const savedSlogan=localStorage.getItem('lejwe-home-slogan'),savedEyebrow=localStorage.getItem('lejwe-home-eyebrow'),savedIntro=localStorage.getItem('lejwe-home-intro');if(savedSlogan&&$('.hero h1'))$('.hero h1').textContent=savedSlogan;if(savedEyebrow&&$('.hero .eyebrow'))$('.hero .eyebrow').textContent=savedEyebrow;if(savedIntro&&$('.hero .hero-copy'))$('.hero .hero-copy').textContent=savedIntro;
   // Render any existing browser-local posts on initial page load so the Social Page feed is current.
   renderPublicPosts().catch(()=>{socialStatus.textContent='Local preview storage could not be opened in this browser.';});
+  renderPartnerUploads().catch(()=>{});
 
 } else {
   const app = initializeApp(firebaseConfig);
@@ -141,7 +208,7 @@ if (!configReady) {
   const createManagedUser = httpsCallable(functions, 'createManagedUser');
   const updateManagedUser = httpsCallable(functions, 'updateManagedUser');
   const listManagedUsers = httpsCallable(functions, 'listManagedUsers');
-  const allowedThemes = new Set(['sage', 'emerald', 'olive', 'mint', 'moss', 'jade', 'botanical', 'canopy', 'ecoluxe', 'heritage', 'meadow', 'forestnight']);
+  const allowedThemes = new Set(['sage', 'canopy', 'golden', 'sunset', 'azure', 'orchid', 'clay', 'modern']);
   const sharedThemeRef = doc(db, 'siteSettings', 'theme');
   let sharedTheme = 'sage';
   let themeWriteInProgress = false;
