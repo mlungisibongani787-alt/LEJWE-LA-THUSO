@@ -56,3 +56,13 @@
 - Repositioned and resized the remaining left and right hero branches to sit along the outer edges, away from the headline, featured video and calls to action.
 - Added tablet and mobile-specific offsets and reduced opacity to keep the homepage uncluttered.
 - Kept the fuller four-branch decoration on all other pages unchanged.
+
+
+## 2026-12-29 — Unlimited programme management
+- Clarified the Programmes administration workspace as an unlimited programme-block manager; there is no four-card or other fixed programme limit.
+- Retained the four existing programme records as the starting content.
+- Added clear programme counts, add/edit controls, hide/publish, delete, and move-to-top / move-up / move-down / move-to-bottom ordering controls.
+- Programme edits preserve the existing publish/hidden state.
+- Added administrator-defined programme categories and dynamically generated public category filters.
+- Public programme cards are rebuilt from the saved structured programme records.
+- Browser-preview content remains local until the Foundation's Firebase project is configured and shared publishing is deployed.
