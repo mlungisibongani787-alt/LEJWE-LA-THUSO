@@ -164,3 +164,13 @@
 - Each page selection now opens its corresponding workspace and filters the editor so unrelated page fields and cards are hidden.
 - Contact editing now explicitly includes email, telephone, cellphone, fax, address and registration details. Contact details can be cleared from the public contact panel, including removing the email address.
 - Corrected the public contact panel field mapping so email and registration information remain in their correct rows.
+
+## Page content management update
+- Added a page-specific content manager for About, Programmes, Impact and Contact.
+- About editing now includes introduction, vision, mission, repeatable vision/mission points, founder details, core values and history text.
+- Programmes support adding, editing, hiding/showing, deleting and reordering programme cards, including descriptions and repeatable bullet points; beneficiaries and stakeholder lists are editable too.
+- Impact supports adding, editing, hiding/showing, deleting and reordering community and digital-skills impact measures.
+- Partners support editable page/CSI copy, partner names and descriptions, logo replacement, visibility, deletion and ordering; existing partner logos are imported into the administration list in browser preview.
+- Social Page retains post caption editing, media replacement, hide/show and deletion.
+- Contact editing covers organisation details, phone, cellphone, fax, email, address, registration details, page heading and introduction; the map destination follows the saved address.
+- Browser-preview content is stored locally. Shared multi-device publishing still requires the Foundation Firebase project configuration and deployed shared content/storage rules.

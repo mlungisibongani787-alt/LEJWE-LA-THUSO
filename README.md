@@ -70,3 +70,10 @@ The visual theme studio includes ten options: Sage Garden, Canopy Contrast, Gold
 
 ### Administration navigation
 The Administration Control Centre now separates the seven public website pages from utility tools. Choose a page in the Website Pages row to open the matching editing workspace; Social Page, Users & Access, Website Themes and Function Directory are in Administration Tools. Contact details include email and can be removed from the public contact panel by using the corresponding remove control and saving.
+
+
+## Page content management
+
+The Administration Control Centre includes page-specific content editors for About, Programmes, Impact and Contact. Programme and impact items support add, edit, hide/show, delete and ordering. About supports editing the introduction, vision, mission, additional points, founder details and core values. Partners supports name, description, logo replacement, hide/show, delete and ordering. Social Page posts support caption editing, media replacement, hide/show and deletion. Contact details include email, telephone, cellphone, fax, address, registration information and the map destination.
+
+**Deployment note:** The current supplied Firebase configuration is still placeholder configuration. In that state, content and media management runs in local browser preview storage (localStorage and IndexedDB) and is not synchronised across visitors or devices. Configure the Foundation Firebase project and deploy shared Firestore/Storage content services and security rules before treating edits as production-wide publishing.
