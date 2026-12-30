@@ -1,0 +1,97 @@
+BMN NEXUS — PHASE 1 CHANGE AND TEST REPORT
+===========================================
+
+Scope
+-----
+Phase 1 addresses workspace navigation and existing navigation defects.
+The application remains HTML5, CSS3 and Vanilla JavaScript. No framework or
+technology-stack replacement was introduced.
+
+Files changed
+-------------
+1. index.html
+   - All main-workspace buttons now explicitly use type="button".
+   - Prevents accidental form submission if controls are later placed in forms.
+   - Existing views and tool availability states are retained.
+
+2. js/core.js
+   - Added hash-based internal routes for existing workspace views.
+   - Added browser Back and Forward handling via popstate.
+   - Added direct-route restoration on refresh.
+   - Added active navigation state and aria-current updates.
+   - Added transient sidebar/panel cleanup on navigation.
+   - Added a Save / Discard / Cancel navigation guard API for future tools.
+   - Added rapid double-click suppression for action buttons.
+   - Existing tool modules that are not installed remain disabled.
+   - Batch Signing continues to open the original standalone HTML in the same tab.
+
+3. css/styles.css
+   - Added styling for the unsaved-changes navigation dialog.
+
+Protected files
+---------------
+tools/batch-signing/batch-signing.html
+The file is byte-identical to the original HTML extracted from
+PrivateNebulaBatchScan-main.zip. SHA-256:
+7e7343dceed8c031cf999ef59d6ea189f474ac5726473cbc8e1a3d912c2b9c16
+
+No Batch Signing source, UI, workflow or logic was edited.
+
+Static checks performed
+-----------------------
+- Node.js syntax check of js/core.js: PASS.
+- Duplicate IDs in index.html: NONE FOUND.
+- Main workspace button type attributes: 54 of 54 explicit.
+- Core direct ID selectors: all match HTML, except navigationGuard,
+  which is intentionally created dynamically by JavaScript.
+- Batch Signing byte comparison: PASS.
+- Browser automation: NOT TESTED. Chromium was not installed in this
+  environment, so live browser interaction and PDF regression testing
+  could not be executed.
+
+Important scope limitations
+---------------------------
+- The 19 unfinished tool entries remain disabled. They were not enabled
+  because their processing modules do not yet exist.
+- Batch Signing opens as a full-page same-tab navigation because that is
+  the existing integration behaviour. The protected Batch Signing file
+  was not changed to add an in-app return control.
+- The unsaved-change guard is an integration API for tools. Existing
+  foundation views do not currently create editable unsaved PDF changes.
+  A tool must call window.BMN_NEXUS.setUnsavedChanges(true, saveHandler)
+  when it gains editable state.
+- Browser Back, Forward and refresh logic is implemented in source but
+  requires live browser testing.
+
+Manual acceptance tests
+-----------------------
+1. Serve the project from its root folder:
+      python -m http.server 8080
+   Open http://localhost:8080
+
+2. Select Home, Recent files, Starred files, All tools, Settings and Help.
+   Expected: exactly one workspace view is visible and the active menu
+   item matches the selected view.
+
+3. Navigate Home -> Recent -> Starred. Press browser Back twice.
+   Expected: Recent then Home. Press Forward twice.
+   Expected: Recent then Starred.
+
+4. Refresh while on Starred.
+   Expected: Starred remains the active view.
+
+5. Click Open PDF and select a valid PDF.
+   Expected: the PDF opens in the existing viewer, not another browser tab.
+
+6. Click Batch Signing.
+   Expected: original Batch Signing page opens in the same tab and retains
+   its existing workflow. Perform the normal batch-signing regression test.
+
+7. Double-click a navigation/action button quickly.
+   Expected: the second click is suppressed.
+
+8. The unavailable tools should remain visibly unavailable and must not
+   open placeholder screens.
+
+Do not treat the phase as fully browser-accepted until these manual tests
+have been run in the user's target browser.

@@ -1,0 +1,25 @@
+BMN NEXUS — DELIVERY UPDATE
+Date: 2026-12-30
+
+CHANGES IN THIS DELIVERY
+- Improved visual-editor pointer coordinate mapping by converting client coordinates through the rendered canvas bounding rectangle into canvas coordinates. This accounts for CSS scaling and scrolling; device-pixel-ratio is handled through the canvas-to-client scale ratio.
+- Added an in-page signature panel with typed, drawn and uploaded signature options. Signatures are placed as movable/resizable image objects in the visual editor.
+- Expanded Convert PDF choices: PDF to PNG/JPG, single page or all-page ZIP; PDF to text; PDF to HTML; Word-compatible editable .doc export from extracted text; images to PDF; and text/HTML to PDF.
+- Kept classic script files; no framework or server was added.
+- Did not edit tools/batch-signing/batch-signing.html.
+
+SYNTAX CHECKS
+- js/core.js: node --check passed.
+- js/tools.js: node --check passed.
+- js/editor.js: node --check passed.
+- index.html inline JavaScript: node --check passed.
+
+BATCH SIGNING PRESERVATION
+SHA-256: e491818c252a4ede5ce767e71ac35cb49a5c89388e7e1bd9e4a66e9b4df5c42b
+The batch-signing HTML was preserved byte-for-byte from the preceding Phase 1 ZIP.
+
+NOT BROWSER-TESTED
+A Chromium headless smoke test was attempted but did not complete within the execution time limit. No editor-button click-through, signature-placement, conversion-output or exported-PDF visual test is claimed.
+
+NOT COMPLETED IN THIS DELIVERY
+The requested full visual rebuild of Fill & Sign, Dated Stamps, Bates Numbering, Watermark, Headers & Footers, Organize Pages, Combine PDF, Compress PDF, Redact, Protect PDF, Compare Files, OCR and Action Wizard has not been completed. Their existing interfaces and operations remain; they have not all been converted to the same visual editing standard. Existing browser-only limitations (including true PDF password encryption and certificate-based/remote signing) remain and must not be represented as implemented.

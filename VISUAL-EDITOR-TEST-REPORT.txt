@@ -1,0 +1,43 @@
+BMN NEXUS PRO visual editor update
+==================================
+
+Changes made
+------------
+- Rebuilt the Edit PDF workspace with a live PDF.js-rendered page canvas.
+- Added visual tools for selection, text, freehand pen, highlighter,
+  rectangle, circle, line, arrow, whiteout and image placement.
+- Added on-page object selection, dragging, resize handles and delete.
+- Added text font family, size, colour, bold, italic, underline and alignment.
+- Added page selector; edits are retained per page during page navigation.
+- Added undo/redo for visual canvas object operations.
+- Added PDF-Lib export of the visual overlay edits into a new PDF.
+- Removed the previous blind X/Y form from the Edit PDF tool.
+- Preserved the classic-script standalone loading model.
+
+Static verification
+-------------------
+PASS — node --check js/core.js
+PASS — node --check js/tools.js
+PASS — no duplicate HTML IDs
+PASS — no missing local HTML asset references
+PASS — no ES module script/import/export usage in index.html, core.js or tools.js
+PASS — Batch Signing SHA-256 unchanged:
+       7e7343dceed8c031cf999ef59d6ea189f474ac5726473cbc8e1a3d912c2b9c16
+
+Important scope and test limitations
+------------------------------------
+This update implements a visual on-page editing workspace for adding and
+manipulating new content. It does NOT yet provide full Acrobat-equivalent
+editing of existing embedded text/font runs, text-layer selection and cover/
+replace, hyperlinks, crop controls, page rotation controls in the editor,
+or a complete multi-page visual drag/reorder organizer.
+
+The existing Fill & Sign, Dated Stamps and Redact tools have not all been
+converted to the same visual drag-and-drop canvas in this update. Their
+previous form workflows remain. This is explicitly not described as a
+complete Adobe Acrobat Pro replacement.
+
+No real-browser end-to-end click-through was available in this environment.
+Static syntax and structural checks passed, but the canvas interaction,
+browser rendering and generated PDF output still require testing in a
+supported browser. External CDN libraries require internet access.

@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PRIVATE NEBULA BATCH SIGNER</title>
+
+
+<style>
+:root{
+  --nebula-bg:#121418;--nebula-card:#1a1e24;--nebula-green:#00966c;
+  --nebula-yellow:#e2c028;--nebula-orange:#c96b53;--nebula-purple:#8b6ba7;
+  --text:#fff;--text-dim:#9ea8b6;--border:#2d3440;
+}
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;background:var(--nebula-bg);color:var(--text);margin:0;padding:20px}
+.container{max-width:1450px;margin:0 auto}
+header{border-bottom:3px solid var(--nebula-green);padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:1.8rem;color:#fff;letter-spacing:1px}
+h1 span.green{color:var(--nebula-green)} h1 span.yellow{color:var(--nebula-yellow)}
+h1 span.orange{color:var(--nebula-orange)} h1 span.purple{color:var(--nebula-purple)}
+p.subtitle{margin:4px 0 0;color:var(--text-dim);font-size:.85rem}
+.grid{display:grid;grid-template-columns:380px minmax(480px,1fr) 340px;gap:20px}
+.card{background:var(--nebula-card);padding:18px;border-radius:8px;border:1px solid var(--border);position:relative}
+h3{margin-top:0;border-bottom:1px solid var(--border);padding-bottom:8px;font-size:1rem}
+h3.green{color:var(--nebula-green)} h3.yellow{color:var(--nebula-yellow)} h3.purple{color:var(--nebula-purple)}
+label{display:block;margin-top:8px;font-size:.8rem;color:var(--text-dim)}
+input[type=number],select,input[type=file],input[type=text]{width:100%;padding:7px;margin-top:3px;box-sizing:border-box;background:var(--nebula-bg);border:1px solid var(--border);color:#fff;border-radius:4px;font-size:.85rem}
+input[type=file]{padding:6px}
+.pad-container{background:#fff;border-radius:4px;margin-top:6px;position:relative;overflow:hidden}
+#drawCanvas{width:100%;height:100px;cursor:crosshair;display:block;transform-origin:top left}
+.btn-group-sm{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.btn-sm{background:var(--border);color:#fff;border:none;padding:5px 10px;border-radius:3px;cursor:pointer;font-size:.75rem;width:auto;flex:1}
+.btn-sm.danger{background:var(--nebula-orange)} .btn-sm.save{background:var(--nebula-green)}
+button.btn-main{background:var(--nebula-green);color:#fff;border:none;padding:12px 20px;border-radius:4px;cursor:pointer;font-weight:bold;width:100%;margin-top:15px;font-size:.95rem}
+button.btn-main:disabled{background:#3a4454;cursor:not-allowed;color:#888}
+.progress-bar-bg{background:var(--border);height:12px;border-radius:6px;overflow:hidden;margin-top:10px}
+.progress-bar-fill{background:var(--nebula-yellow);height:100%;width:0%;transition:width .2s}
+#log{background:var(--nebula-bg);color:var(--nebula-green);font-family:monospace;padding:10px;height:140px;overflow-y:auto;border-radius:4px;font-size:.75rem;border:1px solid var(--border)}
+.failed-documents-panel{margin-top:12px;background:#120d10;border:2px solid var(--nebula-orange);border-radius:6px;padding:12px}
+.failed-documents-header{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid rgba(201,107,83,.45);padding-bottom:7px;margin-bottom:8px}
+.failed-documents-header h4{margin:0;color:#ff6b55;font-size:.95rem}
+.failed-documents-summary{font-size:.76rem;color:var(--text-dim);margin-bottom:8px}
+.failed-documents-list{max-height:260px;overflow-y:auto}
+.failed-document-item{padding:9px 10px;margin-bottom:7px;border:1px solid rgba(201,107,83,.55);border-radius:4px;background:rgba(201,107,83,.08)}
+.failed-document-item:last-child{margin-bottom:0}
+.failed-document-name{color:#ff6b55;font-weight:700;font-size:.82rem;word-break:break-word}
+.failed-document-reason{color:#fff;font-size:.76rem;line-height:1.4;margin-top:4px}
+.failed-document-code{color:var(--nebula-yellow);font-size:.68rem;margin-top:4px}
+.ai-filter-note{font-size:.7rem;color:var(--text-dim);margin-top:5px;line-height:1.35}
+.ai-result-item{padding:9px 10px;margin-bottom:7px;border:1px solid var(--border);border-left:4px solid var(--nebula-orange);border-radius:3px;background:rgba(201,107,83,.08)}
+.ai-result-item.amount{border-left-color:var(--nebula-yellow)}
+.ai-result-item.date{border-left-color:var(--nebula-orange)}
+.ai-result-item.legal{border-left-color:var(--nebula-yellow)}
+.ai-result-item.keyword{border-left-color:var(--nebula-green)}
+.ai-result-item.vendor{border-left-color:var(--nebula-purple)}
+.ai-result-item.terms{border-left-color:var(--nebula-green)}
+.ai-result-title{font-weight:700;color:#fff;font-size:.8rem}
+.ai-result-description{color:#e8edf4;margin-top:4px;line-height:1.4}
+.ai-result-meta{color:var(--text-dim);margin-top:5px}
+.ai-result-amount{float:right;color:var(--nebula-yellow);font-weight:700;font-size:.82rem}
+.ai-risk-badge{display:inline-block;padding:2px 6px;border-radius:3px;background:rgba(201,107,83,.35);color:#fff;margin-left:6px;font-size:.66rem}
+.ai-risk-badge.low{background:rgba(0,150,108,.35)}
+.ai-risk-badge.medium{background:rgba(226,192,40,.35)}
+
+/* A4 preview viewport */
+.preview-wrapper{
+  position:relative;background:#525659;border:2px solid var(--border);border-radius:4px;
+  width:100%;height:min(78vh,900px);min-height:620px;margin:0 auto;overflow:hidden;
+  user-select:none;box-shadow:0 8px 20px rgba(0,0,0,.6);display:flex;
+  justify-content:center;align-items:center;box-sizing:border-box;
+}
+#pdfCanvas{display:block;background:#fff}
+#docPagesContainer{
+  width:100%;height:100%;overflow:hidden;display:none;position:relative;
+  align-items:center;justify-content:center;background:#525659;
+}
+.drag-element{
+  position:absolute;border:2px dashed;cursor:grab;display:flex;align-items:center;
+  justify-content:center;font-weight:bold;font-size:.8rem;border-radius:3px;box-sizing:border-box;z-index:30
+}
+#sigDrag{border-color:var(--nebula-yellow);background:rgba(226,192,40,.35);color:#000;width:120px;height:40px;top:550px;left:60px}
+#initDrag{border-color:var(--nebula-purple);background:rgba(139,107,167,.35);color:#000;width:60px;height:25px;top:560px;left:350px;display:flex}
+.drag-element::after{content:"⬆";position:absolute;right:-30px;top:50%;transform:translateY(-50%);font-family:Arial,sans-serif;font-size:34px;font-weight:900;line-height:1;color:#fff;text-shadow:0 2px 4px #000;pointer-events:none;z-index:100}
+.overlay-label{pointer-events:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.overlay-delete{position:absolute;right:-11px;top:-11px;width:22px;height:22px;border:2px solid #fff;border-radius:50%;background:var(--nebula-orange);color:#fff;font-weight:900;font-size:16px;line-height:16px;padding:0;cursor:pointer;z-index:120;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px #000}
+.overlay-delete:hover{filter:brightness(1.15)}
+.flex-row{display:flex;gap:8px}.flex-row>div{flex:1}
+.nav-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;background:var(--nebula-bg);padding:8px;border-radius:4px;border:1px solid var(--border);flex-wrap:wrap}
+.page-rotation-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:stretch;margin-top:8px;background:var(--nebula-bg);padding:8px;border-radius:4px;border:1px solid var(--border)}
+.rotation-group{padding:6px;border:1px solid var(--border);border-radius:4px}.rotation-group.single{border-color:var(--nebula-yellow)}.rotation-group.all{border-color:var(--nebula-purple)}
+.rotation-title{font-size:.68rem;font-weight:700;margin-bottom:5px;color:var(--nebula-yellow);text-align:center}.rotation-group.all .rotation-title{color:var(--nebula-purple)}
+.rotation-buttons{display:flex;gap:5px;flex-wrap:wrap}.rotation-buttons .btn-sm{min-width:80px}.rotation-status{display:flex;align-items:center;justify-content:center;min-width:105px;padding:6px;border:1px solid var(--nebula-green);border-radius:4px;color:var(--nebula-green);font-size:.7rem;font-weight:700;text-align:center}
+@media(max-width:800px){.page-rotation-controls{grid-template-columns:1fr}.rotation-status{min-height:34px}}
+.source-status{margin-top:7px;padding:7px 9px;border:1px solid var(--border);border-radius:4px;background:#0b0e12;color:var(--text-dim);font-size:.75rem}
+.source-status strong{color:var(--nebula-yellow)}
+.upload-note{font-size:.7rem;color:var(--text-dim);margin-top:5px}
+.ai-scanner-panel{margin-top:15px;background:var(--nebula-bg);border:1px solid var(--nebula-orange);border-radius:6px;padding:12px;transition:all .3s}
+.ai-scanner-panel.expanded{position:absolute;top:50px;left:18px;right:18px;bottom:18px;z-index:100;margin-top:0;background:var(--nebula-card);border:2px solid var(--nebula-yellow);box-shadow:0 0 30px rgba(0,0,0,.9);display:flex;flex-direction:column}
+.ai-scanner-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid var(--border);padding-bottom:6px}
+.ai-scanner-header h4{margin:0;color:var(--nebula-yellow);font-size:.95rem;display:flex;align-items:center;gap:6px}
+.ai-results-container{background:#090d12;border:1px solid var(--border);border-radius:4px;max-height:160px;overflow-y:auto;padding:8px;margin-top:8px;font-size:.75rem;flex:1}
+.ai-scanner-panel.expanded .ai-results-container{max-height:none}
+.risk-card{background:rgba(201,107,83,.15);border-left:3px solid var(--nebula-orange);padding:8px 10px;margin-bottom:6px;border-radius:2px}
+.risk-card.highlight{border-left-color:var(--nebula-yellow);background:rgba(226,192,40,.15)}
+.hidden{display:none!important}
+.export-note{margin-top:7px;padding:8px 9px;border:1px solid var(--border);border-radius:4px;background:#0b0e12;color:var(--text-dim);font-size:.72rem;line-height:1.35}
+.export-note strong{color:var(--nebula-yellow)}
+
+@media(max-width:1150px){
+  .grid{grid-template-columns:1fr}
+  .preview-wrapper{height:78vh}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<header>
+<button type="button" id="bmnHomeButton" style="background:#00966c;color:#fff;border:0;border-radius:5px;padding:9px 14px;font-weight:700;cursor:pointer" onclick="window.location.href='../../index.html'">← Back to BMN NEXUS Dashboard</button>
+
+  <div>
+    <h1><span class="green">N</span><span class="yellow">E</span><span class="orange">B</span><span class="purple">U</span><span class="green">L</span><span class="yellow">A</span> BATCH SIGNER</h1>
+    <p class="subtitle">Client-Side Engine | True A4 Preview | PDF Document Signing</p>
+  </div>
+  <div style="font-weight:bold;font-size:.9rem;color:var(--nebula-yellow)">WE CARE</div>
+</header>
+
+
+<div class="grid">
+
+<!-- COLUMN 1 -->
+<div class="card">
+  <h3 class="green">1. Source Documents</h3>
+
+  <label for="docSelectMode">Upload Type</label>
+  <select id="docSelectMode" onchange="toggleDocInputMode()">
+    <option value="pdf-single">Single PDF Document</option>
+    <option value="pdf-folder">PDF Folder</option>
+    </select>
+
+  <div id="fileInputContainer" style="margin-top:6px"></div>
+  <div id="sourceStatus" class="source-status"><strong>PDF ONLY:</strong> Select one PDF or a PDF folder/batch.</div>
+  <button type="button" class="btn-main" style="background:var(--nebula-orange);margin-top:8px" onclick="clearAllSourceDocuments()">CLEAR SOURCE DOCUMENTS</button>
+  <div class="upload-note">PDF uploads only. Single PDF exports as one PDF; PDF folder/batch exports as one ZIP.</div>
+
+  <h3 class="yellow" style="margin-top:18px">2. Signature Options</h3>
+  <label for="sigMode">Signature Source</label>
+  <select id="sigMode" onchange="toggleSigMode()">
+    <option value="upload">Upload PNG / JPG</option>
+    <option value="draw">✍️ Manual Pen Signature</option>
+  </select>
+
+  <div id="uploadBox">
+    <label for="sigImageInput">Signature File</label>
+    <input type="file" id="sigImageInput" accept="image/png,image/jpeg">
+  </div>
+
+  <div id="drawBox" style="display:none">
+    <label>Draw Signature Below</label>
+    <div class="pad-container"><canvas id="drawCanvas" width="300" height="100"></canvas></div>
+    <div class="btn-group-sm">
+      <button type="button" class="btn-sm" onclick="zoomCanvas(1.2)">Zoom In (+)</button>
+      <button type="button" class="btn-sm" onclick="zoomCanvas(.8)">Zoom Out (-)</button>
+      <button type="button" class="btn-sm save" onclick="saveDrawnSignature()">Save Signature</button>
+      <button type="button" class="btn-sm danger" onclick="clearDrawCanvas()">Clear Canvas</button>
+    </div>
+  </div>
+
+  <div class="flex-row" style="margin-top:6px">
+    <div><label for="sigW">Width (px)</label><input type="number" id="sigW" value="120" oninput="resizeSignatureBox()"></div>
+    <div><label for="sigH">Height (px)</label><input type="number" id="sigH" value="40" oninput="resizeSignatureBox()"></div>
+  </div>
+  <div class="btn-group-sm">
+    <button type="button" class="btn-sm" onclick="recenterSignature()">Recenter Signature</button>
+    <button type="button" class="btn-sm danger" onclick="clearSignatureOnly()">Clear Signature</button>
+  </div>
+
+  <h3 class="purple">3. Typed Initials</h3>
+  <label for="initialsText">Initials Text</label>
+  <input type="text" id="initialsText" value="" oninput="updateInitialsLabel()">
+  <div class="flex-row"><div><label for="initFontSize">Font Size (px)</label><input type="number" id="initFontSize" value="14" oninput="resizeInitialsBox()"></div></div>
+  <div class="btn-group-sm">
+    <button type="button" class="btn-sm" onclick="recenterInitials()">Recenter Initials</button>
+    <button type="button" class="btn-sm danger" onclick="clearInitialsOnly()">Clear Initials</button>
+  </div>
+
+  <h3 class="green">4. Placement Rules</h3>
+  <p style="font-size:.75rem;color:var(--nebula-yellow);margin:2px 0 8px">💡 Drag the yellow/purple boxes on the preview to position them.</p>
+
+  <label style="color:var(--nebula-yellow);font-weight:bold">Signature Target Pages</label>
+  <div class="flex-row">
+    <div><label for="sigStartPage">Start Page</label><input type="number" id="sigStartPage" value="1" min="1"></div>
+    <div><label for="sigEndMode">Rule</label>
+      <select id="sigEndMode" onchange="toggleRuleInputs('sig')">
+        <option value="all" selected>All Pages</option><option value="last">Last Page Only</option><option value="specific">Specific Page Number</option>
+      </select>
+    </div>
+  </div>
+  <div id="sigSpecificBox" style="display:none"><label for="sigSpecificPage">Target Page Number</label><input type="number" id="sigSpecificPage" value="1" min="1"></div>
+
+  <label style="color:var(--nebula-purple);font-weight:bold;margin-top:10px">Initials Target Pages</label>
+  <div class="flex-row">
+    <div><label for="initStartPage">Start Page</label><input type="number" id="initStartPage" value="1" min="1"></div>
+    <div><label for="initEndMode">Rule</label>
+      <select id="initEndMode" onchange="toggleRuleInputs('init')">
+        <option value="all" selected>All Pages</option><option value="last">Last Page Only</option><option value="specific">Specific Page Number</option>
+      </select>
+    </div>
+  </div>
+  <div id="initSpecificBox" style="display:none"><label for="initSpecificPage">Target Page Number</label><input type="number" id="initSpecificPage" value="1" min="1"></div>
+  
+
+  <button type="button" id="placeSignaturesBtn" class="btn-main" style="background:var(--nebula-yellow);color:#000" onclick="placeSignatures()">PLACE SIGNATURES</button>
+  <button type="button" id="startBtn" class="btn-main" onclick="processBatch()">START BATCH PROCESSING</button>
+  <button type="button" class="btn-main" style="background:var(--nebula-orange);margin-top:8px" onclick="clearBatchOutputOnly()">CLEAR BATCH OUTPUT</button>
+</div>
+
+<!-- COLUMN 2 -->
+<div class="card" id="middleCard" style="display:flex;flex-direction:column;min-width:0">
+  <h3 class="yellow" id="previewTitle">A4 PDF Document Preview</h3>
+  <div class="preview-wrapper" id="previewWrapper">
+    <canvas id="pdfCanvas"></canvas>
+    <div id="docPagesContainer"></div>
+        <div id="sigDrag" class="drag-element"><span class="overlay-label">Signature</span><button type="button" class="overlay-delete" title="Delete signature from this page" onclick="deletePlacement(event,'sig')">×</button></div>
+    <div id="initDrag" class="drag-element"><span class="overlay-label"></span><button type="button" class="overlay-delete" title="Delete initials from this page" onclick="deletePlacement(event,'init')">×</button></div>
+  </div>
+
+  <div class="nav-controls">
+    <div>
+      <button type="button" class="btn-sm" onclick="prevDocument()">◄ Prev File</button>
+      <button type="button" class="btn-sm" onclick="nextDocument()">Next File ►</button>
+    </div>
+    <div style="font-size:.8rem;color:var(--text-dim)" id="navFileTracker">Document 0 of 0</div>
+    <div>
+      <button type="button" class="btn-sm" onclick="prevPage()">◄ Prev Page</button>
+      <button type="button" class="btn-sm" onclick="nextPage()">Next Page ►</button>
+    </div>
+    <div style="font-size:.8rem;color:var(--text-dim)" id="navPageTracker">Page 1 / 1</div>
+  </div>
+
+  <div class="page-rotation-controls" id="pageRotationControls">
+    <div class="rotation-group single">
+      <div class="rotation-title">ROTATE CURRENT PAGE</div>
+      <div class="rotation-buttons">
+        <button type="button" class="btn-sm" onclick="rotateCurrentPage(-90)" title="Rotate only the page currently being reviewed">↶ Left 90°</button>
+        <button type="button" class="btn-sm" onclick="rotateCurrentPage(90)" title="Rotate only the page currently being reviewed">↷ Right 90°</button>
+        <button type="button" class="btn-sm" onclick="resetCurrentPageRotation()" title="Reset only the current page rotation">Reset</button>
+      </div>
+    </div>
+    <div class="rotation-group all">
+      <div class="rotation-title">ROTATE ALL PAGES IN CURRENT PDF</div>
+      <div class="rotation-buttons">
+        <button type="button" class="btn-sm" onclick="rotateAllPages(-90)" title="Rotate every page in the current PDF">↶ All Left 90°</button>
+        <button type="button" class="btn-sm" onclick="rotateAllPages(90)" title="Rotate every page in the current PDF">↷ All Right 90°</button>
+      </div>
+    </div>
+    <div class="rotation-status" id="rotationStatus">Page rotation: 0°</div>
+  </div>
+
+  <div class="ai-scanner-panel" id="aiPanel">
+    <div class="ai-scanner-header">
+      <h4>🤖 Mr AUDIT ASSISTANT</h4>
+      <div>
+        <button type="button" id="expandAiBtn" class="btn-sm" style="background:var(--nebula-yellow);color:#000;font-weight:bold;padding:2px 8px" onclick="toggleAiPanelSize()">Increase View ⤢</button>
+        <button type="button" class="btn-sm danger" style="padding:2px 6px" onclick="clearAiScanResults()">Clear AI Scan</button>
+      </div>
+    </div>
+    <div class="flex-row">
+      <div>
+        <label for="aiCategorySelect" style="margin-top:0">Search Category</label>
+        <select id="aiCategorySelect" onchange="updateAiFilterNote()">
+          <option value="all">High Risk &amp; Amounts (Auto Scan)</option>
+          <option value="amount">Financial Amounts &amp; Currency (R/$)</option>
+          <option value="date">Due Dates &amp; Expiration Clauses</option>
+          <option value="legal">Legal Liabilities &amp; Penalties</option>
+          <option value="keywords">Keywords &amp; Phrases</option>
+          <option value="vendor">Vendor &amp; Supplier Names</option>
+          <option value="terms">Contract Terms &amp; Obligations</option>
+        </select>
+        <div id="aiFilterNote" class="ai-filter-note">Auto scan checks amounts, dates and legal-risk terms.</div>
+      </div>
+      <div>
+        <label for="aiAmountThreshold" style="margin-top:0">Amount Threshold (R)</label>
+        <input type="number" id="aiAmountThreshold" value="10000" min="0" step="0.01" oninput="updateAiFilterNote()">
+        <div class="ai-filter-note">Only financial findings at or above this amount are shown. The threshold does not filter dates, legal terms or keywords.</div>
+      </div>
+      <div>
+        <label for="aiCustomPrompt" style="margin-top:0">Custom Prompt Query (Optional)</label>
+        <input type="text" id="aiCustomPrompt" placeholder="Ask AI e.g. Find invoice total or student no...">
+      </div>
+    </div>
+    <div class="btn-group-sm" style="margin-top:8px">
+      <button type="button" class="btn-sm" style="background:var(--nebula-orange);font-weight:bold" onclick="runAiHighRiskScan()">SEARCH SELECTED CATEGORY</button>
+      <button type="button" class="btn-sm" style="background:var(--nebula-purple);font-weight:bold" onclick="executeAiCustomQuery()">RUN AI PROMPT QUERY</button>
+    </div>
+    <div id="aiResultsBox" class="ai-results-container">Awaiting AI scan...</div>
+  </div>
+</div>
+
+<!-- COLUMN 3 -->
+<div class="card">
+  <h3 class="green">Batch Status</h3>
+  <div>Detected: <strong id="countDetected">0</strong></div>
+  <div>Completed: <strong id="countCompleted" style="color:var(--nebula-green)">0</strong></div>
+  <div>Failed: <strong id="countFailed" style="color:var(--nebula-orange)">0</strong></div>
+  <div class="progress-bar-bg"><div id="progressFill" class="progress-bar-fill"></div></div>
+  <p id="statusText" style="font-size:.8rem;color:var(--text-dim)">Awaiting documents...</p>
+  <h3 class="purple">Processing Log</h3>
+  <div id="log">--- Ready ---<br></div>
+  <button type="button" id="downloadBtn" class="btn-main" style="background:var(--nebula-yellow);color:#000" onclick="downloadSignedOutput()" disabled>DOWNLOAD SIGNED FILE</button>
+  <button type="button" id="clearDownloadBtn" class="btn-main" style="background:var(--nebula-orange);margin-top:8px" onclick="clearDownloadedOutput()">CLEAR DOWNLOADED / GENERATED OUTPUT</button>
+  <div id="exportNote" class="export-note"><strong>Export rule:</strong> Single PDF = one signed PDF. PDF folder/batch = one ZIP containing all signed PDFs.</div>
+   <div id="failedDocumentsPanel" class="failed-documents-panel hidden">
+     <div class="failed-documents-header">
+       <h4>⚠ FAILED DOCUMENTS (<span id="failedDocumentsCount">0</span>)</h4>
+     </div>
+     <div class="failed-documents-summary">The following documents failed to process. Other documents in the batch continue processing.</div>
+     <div id="failedDocumentsList" class="failed-documents-list"></div>
+   </div>
+</div>
+</div>
+</div>
+
+<script>
+"use strict";
+
+const A4_W = 794;
+const A4_H = 1123;
+
+const state = {
+  selectedFiles: [],
+  currentFileIndex: 0,
+  currentPage: 1,
+  totalPages: 1,
+  currentSourceType: "pdf",
+  loadedPdf: null,
+  pdfPage: null,
+  inspectingSigned: false,
+  signedOutputs: new Map(),
+  failedDocuments: [],
+  zip: null,
+  batchZipBlob: null,
+  sigBytes: null,
+  placementApplied: false,
+  pagePlacements: new Map(),
+  pageRotations: new Map(),
+  placement: {
+    sig: { x: 60 / A4_W, y: 550 / A4_H, w: 120 / A4_W, h: 40 / A4_H, page: 1 },
+    init: { x: 350 / A4_W, y: 560 / A4_H, w: 60 / A4_W, h: 25 / A4_H, page: 1 }
+  },
+  drag: null,
+  libraryError: null,
+  libraryReady: false,
+  importMode: "pdf-single"
+};
+
+const $ = id => document.getElementById(id);
+function logMessage(message){ const el=$("log"); if(!el)return; el.textContent+=String(message)+"\n"; el.scrollTop=el.scrollHeight; }
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function isPdf(file){return !!file && /\.pdf$/i.test(file.name);}
+function isFolderMode(){return state.importMode === "pdf-folder";}
+function baseName(name){return name.replace(/\.[^.]+$/,'');}
+function setStatus(text){if($("statusText"))$("statusText").innerText=text;}
+function setText(id,text){if($(id))$(id).innerText=text;}
+
+function classifyProcessingError(error){
+  const raw=String(error?.message||error||"Unknown processing error").trim();
+  const lower=raw.toLowerCase();
+  if(/password|encrypted|encryption|needs password|invalid password|decrypt/.test(lower))
+    return {code:"PASSWORD_PROTECTED",reason:"The PDF is password protected or encrypted and could not be opened. Remove the password/encryption and try again."};
+  if(/invalid pdf|invalid document|malformed|parse|parsing|corrupt|damaged|incomplete|unexpected end|truncated|eof|cannot read|could not be read|failed to parse/.test(lower))
+    return {code:"CORRUPT_OR_UNREADABLE",reason:"The PDF structure could not be read. The file may be corrupted, damaged, incomplete, or malformed."};
+  if(/unsupported|not a pdf|format/.test(lower))
+    return {code:"UNSUPPORTED_FORMAT",reason:"The selected file is not a supported PDF document. Only PDF files can be processed."};
+  return {code:"PROCESSING_ERROR",reason:`The document could not be processed. ${raw}`};
+}
+
+function renderFailedDocuments(){
+  const panel=$("failedDocumentsPanel"),list=$("failedDocumentsList"),count=$("failedDocumentsCount");
+  if(!panel||!list||!count)return;
+  const failures=state.failedDocuments||[];
+  count.innerText=String(failures.length);
+  if(!failures.length){list.innerHTML="";panel.classList.add("hidden");return;}
+  panel.classList.remove("hidden");
+  list.innerHTML=failures.map((item,index)=>`
+    <div class="failed-document-item">
+      <div class="failed-document-name">${index+1}. ${escapeHtml(item.name)}</div>
+      <div class="failed-document-reason"><strong>Error:</strong> ${escapeHtml(item.reason)}</div>
+      <div class="failed-document-code">${escapeHtml(item.code)}</div>
+    </div>`).join("");
+}
+
+function deps(){return {JSZip:window.JSZip,PDFLib:window.PDFLib,pdfjsLib:window.pdfjsLib};}
+function requireLibrary(name){const d=deps();if(!d[name])throw new Error(`${name} library is not available.`);return d[name];}
+
+function loadExternalScript(url,timeoutMs=15000){
+  return new Promise((resolve,reject)=>{
+    if([...document.scripts].some(s=>s.src===url)){resolve();return;}
+    const script=document.createElement("script"); let settled=false;
+    const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);fn(value);};
+    const timer=setTimeout(()=>finish(reject,new Error(`Timed out loading ${url}`)),timeoutMs);
+    script.src=url; script.async=false; script.onload=()=>finish(resolve); script.onerror=()=>finish(reject,new Error(`Failed to load ${url}`)); document.head.appendChild(script);
+  });
+}
+async function loadBrowserLibraries(){
+  const groups=[
+    [["JSZip","https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"],["JSZip","https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"]],
+    [["PDFLib","https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"],["PDFLib","https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"]],
+    [["pdfjsLib","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"],["pdfjsLib","https://cdn.jsdelivr.net/npm/pdfjs-dist@2.16.105/build/pdf.min.js"]]
+  ];
+  for(const candidates of groups){const globalName=candidates[0][0];if(window[globalName])continue;let loaded=false,lastError=null;for(const [,url] of candidates){try{await loadExternalScript(url);if(window[globalName]){loaded=true;break;}}catch(e){lastError=e;}}if(!loaded)throw lastError||new Error(`Could not load ${globalName}`);}
+  if(window.pdfjsLib)window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js";
+}
+async function waitForLibraries(timeoutMs=10000){
+  const started=Date.now();
+  while(Date.now()-started<timeoutMs){if(window.JSZip&&window.PDFLib&&window.pdfjsLib){state.libraryReady=true;state.libraryError=null;return true;}await sleep(100);}
+  const d=deps(),missing=[];if(!d.JSZip)missing.push("JSZip");if(!d.PDFLib)missing.push("PDF-Lib");if(!d.pdfjsLib)missing.push("PDF.js");
+  state.libraryError=`Missing browser libraries: ${missing.join(", ")}. Check internet/CDN access and reload.`;state.libraryReady=false;logMessage("[LIBRARY ERROR] "+state.libraryError);setStatus(state.libraryError);return false;
+}
+
+/* ---------- saved signature / initials (browser-local) ---------- */
+const SAVED_SIGNATURE_KEY="nebulaBatchSignerSavedSignature";
+const SAVED_INITIALS_KEY="nebulaBatchSignerSavedInitials";
+
+function bytesToBase64(bytes){
+  let binary="";
+  const chunkSize=0x8000;
+  for(let i=0;i<bytes.length;i+=chunkSize)
+    binary+=String.fromCharCode(...bytes.subarray(i,i+chunkSize));
+  return btoa(binary);
+}
+function base64ToBytes(base64){
+  const binary=atob(base64),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  return bytes;
+}
+function saveSignatureToBrowser(){
+  if(!state.sigBytes)return;
+  try{
+    localStorage.setItem(SAVED_SIGNATURE_KEY,bytesToBase64(new Uint8Array(state.sigBytes)));
+  }catch(error){
+    logMessage("[SAVED SIGNATURE] Could not save signature in this browser: "+(error.message||error));
+  }
+}
+function loadSavedSignatureFromBrowser(){
+  try{
+    const saved=localStorage.getItem(SAVED_SIGNATURE_KEY);
+    if(!saved)return false;
+    state.sigBytes=base64ToBytes(saved).buffer;
+    showBox("sigDrag");
+    logMessage("Saved signature restored from this browser.");
+    return true;
+  }catch(error){
+    try{localStorage.removeItem(SAVED_SIGNATURE_KEY);}catch(_){}
+    state.sigBytes=null;
+    logMessage("[SAVED SIGNATURE] Saved signature could not be restored.");
+    return false;
+  }
+}
+function saveInitialsToBrowser(value){
+  try{
+    const text=String(value||"").trim();
+    if(text)localStorage.setItem(SAVED_INITIALS_KEY,text);
+    else localStorage.removeItem(SAVED_INITIALS_KEY);
+  }catch(error){
+    logMessage("[SAVED INITIALS] Could not save initials in this browser: "+(error.message||error));
+  }
+}
+function loadSavedInitialsFromBrowser(){
+  try{
+    const saved=(localStorage.getItem(SAVED_INITIALS_KEY)||"").trim();
+    if(!saved)return false;
+    $("initialsText").value=saved;
+    updateInitialsLabel();
+    logMessage("Saved initials restored from this browser.");
+    return true;
+  }catch(error){
+    logMessage("[SAVED INITIALS] Could not restore saved initials: "+(error.message||error));
+    return false;
+  }
+}
+function clearSavedSignatureFromBrowser(){
+  try{localStorage.removeItem(SAVED_SIGNATURE_KEY);}
+  catch(error){logMessage("[SAVED SIGNATURE] Could not remove saved signature: "+(error.message||error));}
+}
+function clearSavedInitialsFromBrowser(){
+  try{localStorage.removeItem(SAVED_INITIALS_KEY);}
+  catch(error){logMessage("[SAVED INITIALS] Could not remove saved initials: "+(error.message||error));}
+}
+
+/* ---------- manual pen signature ---------- */
+const drawCanvas=$("drawCanvas");
+const drawCtx=drawCanvas?.getContext("2d");
+let drawActive=false,canvasZoom=1;
+function clearDrawCanvas(){if(drawCtx&&drawCanvas)drawCtx.clearRect(0,0,drawCanvas.width,drawCanvas.height);canvasZoom=1;if(drawCanvas)drawCanvas.style.transform="scale(1)";state.sigBytes=null;showBox("sigDrag");showBox("initDrag");repositionBoxes();logMessage("Manual pen signature cleared. Signature and initials blocks remain on the PDF page.");}
+function zoomCanvas(factor){canvasZoom=Math.max(.5,Math.min(3,canvasZoom*factor));if(drawCanvas)drawCanvas.style.transform=`scale(${canvasZoom})`;}
+async function saveDrawnSignature(){if(!drawCanvas)return;const blob=await new Promise(resolve=>drawCanvas.toBlob(resolve,"image/png"));if(!blob)throw new Error("Could not create signature image.");state.sigBytes=await blob.arrayBuffer();saveSignatureToBrowser();showBox("sigDrag");$("drawBox").style.display="none";await repositionBoxes();logMessage("Manual pen signature saved.");}
+function clearSignatureOnly(){
+  clearDrawCanvas();
+  if($("sigImageInput"))$("sigImageInput").value="";
+  state.sigBytes=null;
+  clearSavedSignatureFromBrowser();
+  showBox("sigDrag");
+  showBox("initDrag");
+  if($("sigMode")){ $("sigMode").value="draw"; toggleSigMode(); }
+  if($("drawBox"))$("drawBox").style.display="block";
+  repositionBoxes();
+  logMessage("Signature cleared. Manual Pen Signature panel opened for a new signature.");
+  setStatus("Signature cleared. Draw a new signature using Manual Pen Signature.");
+}
+function clearInitialsOnly(){clearSavedInitialsFromBrowser();$("initialsText").value="";const label=$("initDrag").querySelector(".overlay-label");if(label)label.innerText="";showBox("sigDrag");showBox("initDrag");repositionBoxes();logMessage("Initials cleared. Empty initials block remains on the PDF page.");}
+function recenterSignature(){const p=currentPlacementFor("sig")||state.placement.sig;state.placement.sig={x:.5-p.w/2,y:.78-p.h/2,w:p.w,h:p.h,page:state.currentPage};if(state.placementApplied)setPagePlacement("sig",state.placement.sig);showBox("sigDrag");repositionBoxes();}
+function recenterInitials(){const p=currentPlacementFor("init")||state.placement.init;state.placement.init={x:.5-p.w/2,y:.72-p.h/2,w:p.w,h:p.h,page:state.currentPage};if(state.placementApplied)setPagePlacement("init",state.placement.init);showBox("initDrag");repositionBoxes();}
+function resizeSignatureBox(){const width=Math.max(10,Number($("sigW").value)||120),height=Math.max(10,Number($("sigH").value)||40),page=activePageRect(),p=currentPlacementFor("sig")||state.placement.sig;if(page){state.placement.sig={...p,w:Math.min(1,width/page.width),h:Math.min(1,height/page.height),page:state.currentPage};if(state.placementApplied)setPagePlacement("sig",state.placement.sig);}repositionBoxes();}
+function resizeInitialsBox(){
+  const fontSize=Math.max(8,Number($("initFontSize").value)||14);
+  $("initDrag").style.fontSize=fontSize+"px";
+  const text=$("initialsText")?.value.trim()||"";
+  const page=activePageRect();
+  if(page&&text){
+    const measureCanvas=document.createElement("canvas"),ctx=measureCanvas.getContext("2d");
+    ctx.font=`700 ${fontSize}px Arial`;
+    const widthPx=Math.max(10,Math.ceil(ctx.measureText(text).width+20));
+    const heightPx=Math.max(10,Math.ceil(fontSize*1.7));
+    const p=currentPlacementFor("init")||state.placement.init;
+    state.placement.init={...p,w:Math.min(1,widthPx/page.width),h:Math.min(1,heightPx/page.height),page:state.currentPage};
+    if(state.placementApplied)setPagePlacement("init",state.placement.init);
+  }
+  repositionBoxes();
+}
+function updateInitialsLabel(){
+  const value=$("initialsText").value.trim();
+  saveInitialsToBrowser(value);
+  const label=$("initDrag").querySelector(".overlay-label");if(label)label.innerText=value;
+  showBox("sigDrag");
+  showBox("initDrag");
+  resizeInitialsBox();
+}
+if(drawCanvas&&drawCtx){drawCanvas.addEventListener("pointerdown",e=>{drawActive=true;drawCanvas.setPointerCapture?.(e.pointerId);const rect=drawCanvas.getBoundingClientRect();drawCtx.beginPath();drawCtx.moveTo((e.clientX-rect.left)/canvasZoom,(e.clientY-rect.top)/canvasZoom);});drawCanvas.addEventListener("pointermove",e=>{if(!drawActive)return;const rect=drawCanvas.getBoundingClientRect();drawCtx.lineTo((e.clientX-rect.left)/canvasZoom,(e.clientY-rect.top)/canvasZoom);drawCtx.stroke();});["pointerup","pointercancel","pointerleave"].forEach(ev=>drawCanvas.addEventListener(ev,()=>drawActive=false));}
+
+/* ---------- UI ---------- */
+function showBox(id){if($(id))$(id).style.display="flex";}
+function hideBox(id){if($(id))$(id).style.display="none";}
+function toggleSigMode(){const mode=$("sigMode").value;$("uploadBox").style.display=mode==="upload"?"block":"none";$("drawBox").style.display=mode==="draw"?"block":"none";}
+function toggleRuleInputs(type){const select=$(type==="sig"?"sigEndMode":"initEndMode"),box=$(type==="sig"?"sigSpecificBox":"initSpecificBox");if(select&&box)box.style.display=select.value==="specific"?"block":"none";}
+function toggleAiPanelSize(){const panel=$("aiPanel"),button=$("expandAiBtn");panel.classList.toggle("expanded");button.innerText=panel.classList.contains("expanded")?"Minimize ⤡":"Increase View ⤢";}
+function clearAiScanResults(){$("aiResultsBox").innerHTML="Awaiting AI scan...";$("aiCustomPrompt").value="";}
+function updateAiFilterNote(){
+  const category=$("aiCategorySelect")?.value||"all",threshold=Math.max(0,Number($("aiAmountThreshold")?.value)||0);
+  const formatted=`R${threshold.toLocaleString("en-ZA",{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+  const notes={
+    all:`Auto scan checks amounts >= ${formatted}, due/expiration dates and legal-risk terms.`,
+    amount:`Only financial amounts >= ${formatted} will be shown.`,
+    date:"Searches for due dates, deadlines and expiration dates.",
+    legal:"Searches for liabilities, penalties, breaches, indemnities and related legal-risk terms.",
+    keywords:"Searches for audit keywords and phrases such as invoice, payment, approval, confidential and compliance.",
+    vendor:"Searches for vendor, supplier, contractor and company references.",
+    terms:"Searches for contract obligations, termination, renewal, notice and related terms."
+  };
+  if($("aiFilterNote"))$("aiFilterNote").innerText=notes[category]||"Select a search category.";
+}
+
+/* ---------- PDF upload only ---------- */
+function toggleDocInputMode(){
+  const mode=$("docSelectMode").value,container=$("fileInputContainer");container.innerHTML="";
+  const input=document.createElement("input");input.type="file";input.id="sourceFileInput";input.multiple=mode==="pdf-folder";input.accept=".pdf,application/pdf";
+  if(mode==="pdf-folder"){input.setAttribute("webkitdirectory","");input.setAttribute("directory","");}
+  input.addEventListener("change",handleFileSelection);container.appendChild(input);
+  state.currentSourceType="pdf";state.importMode=mode;setText("previewTitle","A4 PDF Document Preview");setText("sourceStatus",mode==="pdf-folder"?"PDF BATCH mode: select a folder containing PDF files.":"PDF SINGLE mode: select one PDF file.");clearPreview();
+}
+function clearPreview(){state.loadedPdf=null;state.pdfPage=null;state.currentPage=1;state.totalPages=1;if($("pdfCanvas")){$("pdfCanvas").width=1;$("pdfCanvas").height=1;$("pdfCanvas").style.display="block";}if($("docPagesContainer")){$("docPagesContainer").innerHTML="";$("docPagesContainer").style.display="none";}hideSignedOverlays();setText("navFileTracker","Document 0 of 0");setText("navPageTracker","Page 1 / 1");}
+async function handleFileSelection(event){
+  const files=Array.from(event.target.files||[]).filter(isPdf);
+  state.importMode=$("docSelectMode").value;
+  state.selectedFiles=state.importMode==="pdf-single"?files.slice(0,1):files;
+  state.currentFileIndex=0;state.currentPage=1;state.totalPages=1;state.inspectingSigned=false;state.placementApplied=false;state.pagePlacements.clear();state.pageRotations.clear();state.signedOutputs.clear();state.failedDocuments=[];state.zip=window.JSZip?new window.JSZip():null;state.batchZipBlob=null;
+  renderFailedDocuments();setText("countDetected",state.selectedFiles.length);setText("countCompleted","0");setText("countFailed","0");$("progressFill").style.width="0%";$("downloadBtn").disabled=true;
+  if(!state.selectedFiles.length){setStatus("No valid PDF selected.");return;}
+  setStatus(`Loaded ${state.selectedFiles.length} PDF document(s).`);updateExportButton();await renderCurrentFile();
+}
+
+/* ---------- PDF preview ---------- */
+function activePageRect(){const canvas=$("pdfCanvas");return canvas&&canvas.style.display!=="none"?canvas.getBoundingClientRect():null;}
+function activePageElement(){return $("pdfCanvas");}
+function updateTracker(){setText("navPageTracker",`Page ${state.currentPage} / ${state.totalPages}`);setText("navFileTracker",`Document ${state.selectedFiles.length?state.currentFileIndex+1:0} of ${state.selectedFiles.length}`);}
+function normalizeRotation(value){let r=Number(value)||0;r=((r%360)+360)%360;return r===90||r===180||r===270?r:0;}
+function rotationKey(fileIndex=state.currentFileIndex,page=state.currentPage){return placementKey(fileIndex,page);}
+function getPageRotation(fileIndex=state.currentFileIndex,page=state.currentPage){return normalizeRotation(state.pageRotations.get(rotationKey(fileIndex,page))||0);}
+function setPageRotation(value,fileIndex=state.currentFileIndex,page=state.currentPage){const r=normalizeRotation(value);const key=rotationKey(fileIndex,page);if(r===0)state.pageRotations.delete(key);else state.pageRotations.set(key,r);return r;}
+function rotationDeltaForPlacement(delta){return normalizeRotation(delta);}
+function rotatePlacementClockwise(p,delta){if(!p)return null;let result=clonePlacement(p),turns=normalizeRotation(delta)/90;for(let i=0;i<turns;i++)result={x:Math.max(0,Math.min(1,1-result.y-result.h)),y:Math.max(0,Math.min(1,result.x)),w:result.h,h:result.w,page:result.page};return result;}
+function adjustPlacementsForRotation(fileIndex,page,delta,allPages=false){
+  const targets=allPages?Array.from({length:state.totalPages},(_,i)=>i+1):[page];
+  for(const pageNumber of targets){
+    const key=placementKey(fileIndex,pageNumber),entry=state.pagePlacements.get(key);
+    if(entry){for(const kind of ["sig","init"]){if(Object.prototype.hasOwnProperty.call(entry,kind)&&entry[kind])entry[kind]=rotatePlacementClockwise(entry[kind],delta);}}
+  }
+  if(!state.placementApplied&&fileIndex===0&&page===1){for(const kind of ["sig","init"]){if(state.placement[kind])state.placement[kind]=rotatePlacementClockwise(state.placement[kind],delta);}}
+}
+function updateRotationStatus(){const r=getPageRotation();setText("rotationStatus",`Page rotation: ${r}°`);}
+async function rotateCurrentPage(delta){
+  if(!state.selectedFiles.length||!state.loadedPdf){alert("Please load a PDF document first.");return;}
+  if(state.inspectingSigned){alert("The signed preview cannot be rotated. Rotate the source PDF before processing.");return;}
+  const current=getPageRotation(),next=normalizeRotation(current+Number(delta));
+  adjustPlacementsForRotation(state.currentFileIndex,state.currentPage,rotationDeltaForPlacement(delta),false);
+  setPageRotation(next);
+  await renderPdfPage(state.currentPage);
+  logMessage(`PAGE ROTATION: File ${state.currentFileIndex+1}, Page ${state.currentPage} rotated to ${next}°. Existing signature/initials placement was kept with the page.`);
+}
+async function resetCurrentPageRotation(){
+  if(!state.selectedFiles.length||!state.loadedPdf){alert("Please load a PDF document first.");return;}
+  if(state.inspectingSigned){alert("The signed preview cannot be changed. Rotate the source PDF before processing.");return;}
+  const current=getPageRotation(),delta=normalizeRotation(-current);
+  if(current!==0){adjustPlacementsForRotation(state.currentFileIndex,state.currentPage,delta,false);}
+  setPageRotation(0);
+  await renderPdfPage(state.currentPage);
+  logMessage(`PAGE ROTATION RESET: File ${state.currentFileIndex+1}, Page ${state.currentPage} is back to its original orientation.`);
+}
+async function rotateAllPages(delta){
+  if(!state.selectedFiles.length||!state.loadedPdf){alert("Please load a PDF document first.");return;}
+  if(state.inspectingSigned){alert("The signed preview cannot be rotated. Rotate the source PDF before processing.");return;}
+  const change=rotationDeltaForPlacement(delta);
+  for(let page=1;page<=state.totalPages;page++){
+    const next=normalizeRotation(getPageRotation(state.currentFileIndex,page)+Number(delta));
+    adjustPlacementsForRotation(state.currentFileIndex,page,change,false);
+    setPageRotation(next,state.currentFileIndex,page);
+  }
+  await renderPdfPage(state.currentPage);
+  logMessage(`ALL PAGE ROTATION: File ${state.currentFileIndex+1} — all ${state.totalPages} page(s) rotated ${Number(delta)>0?"right":"left"} 90°.`);
+}
+async function renderPdfPage(pageNumber){
+  if(!state.loadedPdf)return;const page=await state.loadedPdf.getPage(pageNumber);state.pdfPage=page;const canvas=$("pdfCanvas"),wrapper=$("previewWrapper"),userRotation=state.inspectingSigned?0:getPageRotation(state.currentFileIndex,pageNumber),effectiveRotation=normalizeRotation((Number(page.rotate)||0)+userRotation),base=page.getViewport({scale:1,rotation:effectiveRotation});
+  const scale=Math.min(Math.max(1,wrapper.clientWidth-8)/base.width,Math.max(1,wrapper.clientHeight-8)/base.height);const viewport=page.getViewport({scale,rotation:effectiveRotation});
+  canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);canvas.style.width=viewport.width+"px";canvas.style.height=viewport.height+"px";
+  await page.render({canvasContext:canvas.getContext("2d",{alpha:false}),viewport}).promise;state.currentPage=pageNumber;updateTracker();updateRotationStatus();await repositionBoxes();
+}
+async function renderCurrentFile(){
+  if(!state.selectedFiles.length)return;const file=state.selectedFiles[state.currentFileIndex];if(!file)return;state.currentSourceType="pdf";updateTracker();
+  const signedBytes=state.inspectingSigned?state.signedOutputs.get(file.name):null;if(state.inspectingSigned&&!signedBytes)throw new Error("No signed PDF output is available for the selected document.");
+  setText("previewTitle",state.inspectingSigned?"A4 PDF Document Preview — SIGNED":"A4 PDF Document Preview");$("pdfCanvas").style.display="block";$("docPagesContainer").style.display="none";requireLibrary("pdfjsLib");
+  state.loadedPdf=await window.pdfjsLib.getDocument({data:signedBytes||await file.arrayBuffer()}).promise;state.totalPages=state.loadedPdf.numPages;state.currentPage=Math.min(Math.max(1,state.currentPage),state.totalPages);await renderPdfPage(state.currentPage);
+}
+async function prevPage(){if(state.currentPage<=1)return;state.currentPage--;await renderPdfPage(state.currentPage);}
+async function nextPage(){if(state.currentPage>=state.totalPages)return;state.currentPage++;await renderPdfPage(state.currentPage);}
+async function prevDocument(){if(state.currentFileIndex<=0)return;state.currentFileIndex--;state.currentPage=1;await renderCurrentFile();}
+async function nextDocument(){if(state.currentFileIndex>=state.selectedFiles.length-1)return;state.currentFileIndex++;state.currentPage=1;await renderCurrentFile();}
+
+/* ---------- normalized placement ---------- */
+function placementKey(fileIndex=state.currentFileIndex,page=state.currentPage){return `${fileIndex}:${page}`;}
+function clonePlacement(p){return p?{x:Number(p.x)||0,y:Number(p.y)||0,w:Number(p.w)||.001,h:Number(p.h)||.001,page:Number(p.page)||1}:null;}
+function getPagePlacements(fileIndex=state.currentFileIndex,page=state.currentPage){
+  return state.pagePlacements.get(placementKey(fileIndex,page))||null;
+}
+function setPagePlacement(kind,value,fileIndex=state.currentFileIndex,page=state.currentPage){
+  const key=placementKey(fileIndex,page),entry=state.pagePlacements.get(key)||{};
+  entry[kind]=value?clonePlacement({...value,page}):null;
+  state.pagePlacements.set(key,entry);
+}
+function currentPlacementFor(kind){
+  const pageEntry=getPagePlacements();
+  if(pageEntry&&Object.prototype.hasOwnProperty.call(pageEntry,kind))return pageEntry[kind];
+  return state.placement[kind];
+}
+function updatePlacementFromVisibleBox(kind){
+  const box=$(kind==="sig"?"sigDrag":"initDrag"),page=activePageRect(),wrapper=$("previewWrapper");
+  if(!box||!page||!wrapper||box.style.display==="none")return;
+  const r=box.getBoundingClientRect(),pageW=Math.max(1,page.width),pageH=Math.max(1,page.height);
+  const placement={x:Math.max(0,Math.min(1,(r.left-page.left)/pageW)),y:Math.max(0,Math.min(1,(r.top-page.top)/pageH)),w:Math.max(.001,Math.min(1,r.width/pageW)),h:Math.max(.001,Math.min(1,r.height/pageH)),page:state.currentPage};
+  state.placement[kind]=placement;
+  if(state.placementApplied)setPagePlacement(kind,placement);
+}
+async function repositionBoxes(){
+  const page=activePageRect(),wrapper=$("previewWrapper");
+  if(!page||!wrapper)return;
+  const wr=wrapper.getBoundingClientRect(),rules=getRules();
+  for(const [kind,id] of [["sig","sigDrag"],["init","initDrag"]]){
+    const box=$(id);if(!box)continue;
+    const pageEntry=getPagePlacements();
+    const explicit=pageEntry&&Object.prototype.hasOwnProperty.call(pageEntry,kind);
+    const p=explicit?pageEntry[kind]:state.placement[kind];
+    const rule=rules[kind];
+    const appliesByRule=shouldPlace(state.currentPage,state.totalPages,rule,p);
+    const previewMasterPage=state.currentPage===1;
+    const appliesToCurrentPage=state.placementApplied?(explicit?p!=null:(previewMasterPage&&p!=null)):(state.currentFileIndex===0&&state.currentPage===1&&p!=null);
+    if(state.inspectingSigned||!appliesToCurrentPage||!p){box.style.display="none";continue;}
+    box.style.display="flex";
+    box.style.left=(page.left-wr.left+p.x*page.width)+"px";
+    box.style.top=(page.top-wr.top+p.y*page.height)+"px";
+    box.style.width=Math.max(10,p.w*page.width)+"px";
+    box.style.height=Math.max(10,p.h*page.height)+"px";
+    const label=box.querySelector(".overlay-label");
+    if(label)label.innerText=kind==="init"?$("initialsText").value.trim()||"":"Signature";
+  }
+}
+function deletePlacement(event,kind){
+  event?.preventDefault();event?.stopPropagation();
+  if(state.inspectingSigned||!state.placementApplied)return;
+  setPagePlacement(kind,null);
+  hideBox(kind==="sig"?"sigDrag":"initDrag");
+  logMessage(`${kind==="sig"?"Signature":"Initials"} deleted from File ${state.currentFileIndex+1}, Page ${state.currentPage}. Other pages are unchanged.`);
+}
+function makeDraggable(box,kind){
+  box.addEventListener("pointerdown",event=>{if(event.target.closest?.(".overlay-delete")||state.inspectingSigned||box.style.display==="none")return;event.preventDefault();box.setPointerCapture?.(event.pointerId);state.drag={kind,box,lastX:event.clientX,lastY:event.clientY};});
+  box.addEventListener("pointermove",event=>{if(!state.drag||state.drag.box!==box)return;const page=activePageRect(),wrapper=$("previewWrapper");if(!page||!wrapper)return;const dx=event.clientX-state.drag.lastX,dy=event.clientY-state.drag.lastY;state.drag.lastX=event.clientX;state.drag.lastY=event.clientY;const wr=wrapper.getBoundingClientRect(),pageLeft=page.left-wr.left,pageTop=page.top-wr.top;let left=parseFloat(box.style.left)||0,top=parseFloat(box.style.top)||0;left=Math.max(pageLeft,Math.min(pageLeft+page.width-box.offsetWidth,left+dx));top=Math.max(pageTop,Math.min(pageTop+page.height-box.offsetHeight,top+dy));box.style.left=left+"px";box.style.top=top+"px";updatePlacementFromVisibleBox(kind);});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>box.addEventListener(ev,()=>{if(state.drag?.box===box)state.drag=null;}));
+}
+makeDraggable($("sigDrag"),"sig");makeDraggable($("initDrag"),"init");
+function masterPlacementFromCurrentPage(){
+  const result={};
+  for(const kind of ["sig","init"]){
+    const p=currentPlacementFor(kind);
+    if(p)result[kind]=clonePlacement(p);
+  }
+  return result;
+}
+function pageMatchesRule(page,total,rule){
+  if(!rule)return false;
+  if(rule.end==="all")return page>=Math.max(1,rule.start);
+  if(rule.end==="last")return page===total;
+  return page===Number(rule.specific||1);
+}
+async function placeSignatures(){
+  if(!state.selectedFiles.length){alert("Please load the PDF document(s) first.");return;}
+  if(!state.sigBytes&&!$("initialsText").value.trim()){alert("Add a signature or enter initials before placing signatures.");return;}
+  if(state.currentFileIndex!==0||state.currentPage!==1){state.currentFileIndex=0;state.currentPage=1;await renderCurrentFile();}
+  const master=masterPlacementFromCurrentPage();
+  if(!master.sig&&!master.init){alert("Place the Signature and/or Initials on Page 1 first.");return;}
+  const rules=getRules();
+  state.pagePlacements.clear();
+  state.placementApplied=true;
+  for(let fileIndex=0;fileIndex<state.selectedFiles.length;fileIndex++){
+    let total=1;
+    if(fileIndex===state.currentFileIndex&&state.loadedPdf)total=state.totalPages;
+    else{const pdf=await window.pdfjsLib.getDocument({data:await state.selectedFiles[fileIndex].arrayBuffer()}).promise;total=pdf.numPages;}
+    for(let page=1;page<=total;page++){
+      const entry={};
+      if(master.sig&&pageMatchesRule(page,total,rules.sig))entry.sig=clonePlacement({...master.sig,page});
+      if(master.init&&pageMatchesRule(page,total,rules.init))entry.init=clonePlacement({...master.init,page});
+      if(Object.keys(entry).length)state.pagePlacements.set(placementKey(fileIndex,page),entry);
+    }
+  }
+  state.placement.sig=master.sig||state.placement.sig;
+  state.placement.init=master.init||state.placement.init;
+  await repositionBoxes();
+  const pagesCount=Array.from(state.pagePlacements.keys()).length;
+  setText("statusText",`Signature placements established across the batch. ${pagesCount} page placement record(s) created. Review and adjust before processing.`);
+  logMessage(`PLACE SIGNATURES: Page 1 is now the master template. Placements copied according to the selected rules. Individual page changes are independent.`);
+}
+
+/* ---------- signing rules ---------- */
+function getRules(){return {sig:{start:Math.max(1,parseInt($("sigStartPage").value,10)||1),end:$("sigEndMode").value,specific:Math.max(1,parseInt($("sigSpecificPage").value,10)||1)},init:{start:Math.max(1,parseInt($("initStartPage").value,10)||1),end:$("initEndMode").value,specific:Math.max(1,parseInt($("initSpecificPage").value,10)||1)},initialsText:$("initialsText").value.trim(),initFont:Math.max(8,Number($("initFontSize").value)||14)};}
+function shouldPlace(page,total,rule,placement){if(!rule)return false;if(rule.end==="all")return page>=Math.max(1,rule.start);if(rule.end==="last")return page===total;return page===Number(placement?.page||rule.specific||1);}
+
+/* ---------- signed inspection ---------- */
+function hideSignedOverlays(){}
+
+/* ---------- PDF signing ---------- */
+async function createInitialsPng(text,fontSize){const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d"),size=Math.max(8,Number(fontSize)||14);ctx.font=`700 ${size}px Arial`;const width=Math.ceil(ctx.measureText(text).width+20),height=Math.ceil(size*1.7);canvas.width=width;canvas.height=height;ctx.font=`700 ${size}px Arial`;ctx.fillStyle="#111";ctx.textBaseline="middle";ctx.fillText(text,10,height/2);const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob)throw new Error("Could not create initials image.");return await blob.arrayBuffer();}
+async function signPdf(file,rules,fileIndex){
+  const PDFLib=requireLibrary("PDFLib"),doc=await PDFLib.PDFDocument.load(await file.arrayBuffer()),pages=doc.getPages();
+  const sigImage=state.sigBytes?await doc.embedPng(state.sigBytes):null;const initImage=rules.initialsText?await doc.embedPng(await createInitialsPng(rules.initialsText,rules.initFont)):null;
+  pages.forEach((page,index)=>{const pageNumber=index+1,{width,height}=page.getSize();
+    const baseRotation=normalizeRotation(page.getRotation?.().angle||0),userRotation=getPageRotation(fileIndex,pageNumber),finalRotation=normalizeRotation(baseRotation+userRotation);
+    if(userRotation!==0)page.setRotation(PDFLib.degrees(finalRotation));
+    const entry=getPagePlacements(fileIndex,pageNumber)||{};
+    const sigPlacement=Object.prototype.hasOwnProperty.call(entry,"sig")?entry.sig:(state.placementApplied?null:state.placement.sig);
+    const initPlacement=Object.prototype.hasOwnProperty.call(entry,"init")?entry.init:(state.placementApplied?null:state.placement.init);
+    const drawPlacement=(image,p)=>{
+      if(!image||!p)return;
+      let x,y,w,h;
+      if(finalRotation===90){x=(1-p.y-p.h)*width;y=p.x*height;w=p.h*width;h=p.w*height;}
+      else if(finalRotation===180){x=(1-p.x-p.w)*width;y=p.y*height;w=p.w*width;h=p.h*height;}
+      else if(finalRotation===270){x=p.y*width;y=(1-p.x-p.w)*height;w=p.h*width;h=p.w*height;}
+      else{x=p.x*width;y=(1-p.y-p.h)*height;w=p.w*width;h=p.h*height;}
+      x=Math.max(0,Math.min(width,x));y=Math.max(0,Math.min(height,y));w=Math.max(1,Math.min(width-x,w));h=Math.max(1,Math.min(height-y,h));
+      page.drawImage(image,{x,y,width:w,height:h,rotate:PDFLib.degrees(-finalRotation)});
+    };
+    if(sigImage&&sigPlacement&&pageMatchesRule(pageNumber,pages.length,rules.sig))drawPlacement(sigImage,sigPlacement);
+    if(initImage&&initPlacement&&pageMatchesRule(pageNumber,pages.length,rules.init))drawPlacement(initImage,initPlacement);
+  });
+  return await doc.save();
+}
+
+/* ---------- batch / output ---------- */
+async function processBatch(){
+  if(!state.selectedFiles.length){alert("Please select PDF document(s) first.");return;}
+  if(!state.libraryReady){alert(state.libraryError||"PDF libraries are not ready.");return;}
+  const rules=getRules();
+  if(!state.sigBytes&&!rules.initialsText){alert("Add a signature or enter initials before starting.");return;}
+  if(!state.placementApplied){alert("Please click PLACE SIGNATURES first, then review the batch before processing.");return;}
+
+  state.signedOutputs.clear();
+  state.failedDocuments=[];
+  renderFailedDocuments();
+  state.zip=new (requireLibrary("JSZip"))();
+  state.batchZipBlob=null;
+
+  let completed=0,failed=0;
+  $("startBtn").disabled=true;
+  $("downloadBtn").disabled=true;
+  setText("countCompleted","0");
+  setText("countFailed","0");
+  $("progressFill").style.width="0%";
+
+  for(let i=0;i<state.selectedFiles.length;i++){
+    const file=state.selectedFiles[i];
+    setStatus(`Processing ${i+1}/${state.selectedFiles.length}: ${file.name}`);
+    try{
+      const bytes=await signPdf(file,rules,i);
+      state.signedOutputs.set(file.name,bytes);
+      // Successful PDFs go only into SIGNED DOCUMENTS.
+      state.zip.file(`SIGNED DOCUMENTS/${file.name}`,bytes);
+      completed++;
+      setText("countCompleted",completed);
+      logMessage(`[SUCCESS] ${file.name}`);
+    }catch(error){
+      failed++;
+      const classified=classifyProcessingError(error);
+      state.failedDocuments.push({name:file.name,reason:classified.reason,code:classified.code});
+      // Failed PDFs go only into FAILED SIGN DOCUMENTS.
+      state.zip.file(`FAILED SIGN DOCUMENTS/${file.name}`,await file.arrayBuffer());
+      setText("countFailed",failed);
+      renderFailedDocuments();
+      logMessage(`[FAILED] ${file.name}: ${classified.reason}`);
+    }
+    $("progressFill").style.width=`${Math.round(((i+1)/state.selectedFiles.length)*100)}%`;
+  }
+
+  if(completed>0 && isFolderMode()){
+    try{state.batchZipBlob=await state.zip.generateAsync({type:"blob",compression:"STORE"});}
+    catch(zipError){state.batchZipBlob=null;logMessage("[ZIP PREP ERROR] "+(zipError.message||zipError));}
+  }
+
+  setStatus(`Processing complete: ${completed} completed, ${failed} failed.`);
+  $("startBtn").disabled=false;
+  $("downloadBtn").disabled=completed===0;
+  updateExportButton();
+  renderFailedDocuments();
+
+  if(completed>0){
+    state.inspectingSigned=true;
+    $("sigDrag").style.display="none";
+    $("initDrag").style.display="none";
+    try{
+      const firstSuccessfulIndex=state.selectedFiles.findIndex(file=>state.signedOutputs.has(file.name));
+      if(firstSuccessfulIndex>=0)state.currentFileIndex=firstSuccessfulIndex;
+      state.currentPage=1;
+      await renderCurrentFile();
+    }catch(previewError){
+      logMessage("[SIGNED PREVIEW ERROR] "+(previewError.message||previewError));
+      setStatus("Signing completed, but the signed PDF preview could not be rendered: "+(previewError.message||previewError));
+    }
+  }
+}
+function updateExportButton(){
+  const folder=isFolderMode();
+  $("downloadBtn").innerText=folder?"DOWNLOAD SIGNED PDF BATCH ZIP":"DOWNLOAD SIGNED PDF";
+}
+function triggerDownload(blob,filename){
+  try{
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url; a.download=filename; a.rel="noopener"; a.style.display="none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},1500);
+  }catch(err){
+    logMessage("[DOWNLOAD ERROR] "+(err.message||err));
+    alert("The download could not be started: "+(err.message||err));
+  }
+}
+async function downloadSignedOutput(){
+  try{
+    if(!state.signedOutputs.size){alert("Please run Start Batch Processing first.");return;}
+    const folder=isFolderMode();
+    if(folder){
+      if(!state.zip)throw new Error("The signed PDF batch archive is not available. Please process the PDFs again.");
+      const names=Array.from(state.signedOutputs.keys());
+      if(names.length===0)throw new Error("No signed PDFs are available for the batch.");
+      if(!state.batchZipBlob){state.batchZipBlob=await state.zip.generateAsync({type:"blob",compression:"STORE"});}
+      triggerDownload(state.batchZipBlob,"NEBULA_SIGNED_PDF_BATCH.zip");
+      setStatus(`Batch download started: ${names.length} signed PDF(s).`);
+    }else{
+      const file=state.selectedFiles[0];
+      if(!file)throw new Error("No source PDF is selected.");
+      const bytes=state.signedOutputs.get(file.name);
+      if(!bytes)throw new Error("No signed PDF exists for the selected document.");
+      triggerDownload(new Blob([bytes],{type:"application/pdf"}),file.name);
+      setStatus(`Download started: ${file.name}`);
+    }
+  }catch(err){
+    logMessage("[DOWNLOAD ERROR] "+(err.message||err));
+    alert(err.message||String(err));
+  }
+}
+
+function clearBatchOutputOnly(){
+  state.signedOutputs.clear();
+  state.failedDocuments=[];
+  state.zip=window.JSZip?new window.JSZip():null;
+  state.batchZipBlob=null;
+  renderFailedDocuments();
+  setText("countCompleted","0");
+  setText("countFailed","0");
+  $("progressFill").style.width="0%";
+  $("downloadBtn").disabled=true;
+  state.inspectingSigned=false;
+  showBox("sigDrag");
+  showBox("initDrag");
+  setStatus("Signed output cleared. Source PDF documents remain loaded.");
+  logMessage("Signed PDF output and failed-document report cleared.");
+  if(state.selectedFiles.length)renderCurrentFile().catch(err=>logMessage("[CLEAR PREVIEW ERROR] "+err.message));
+}
+function clearDownloadedOutput(){
+  /* This is a full scanning-side reset: generated output, pages, current PDF, counters and placement are cleared. */
+  state.signedOutputs.clear();
+  state.failedDocuments=[];
+  state.zip=window.JSZip?new window.JSZip():null;
+  state.batchZipBlob=null;
+  state.importMode=$("docSelectMode")?.value||"pdf-single";
+  state.selectedFiles=[];
+  state.currentFileIndex=0;
+  state.currentPage=1;
+  state.totalPages=1;
+  state.loadedPdf=null;
+  state.pdfPage=null;
+  state.inspectingSigned=false;
+  state.placementApplied=false;
+  state.pagePlacements.clear();
+  state.pageRotations.clear();
+  state.placement.sig.page=1;
+  state.placement.init.page=1;
+  state.drag=null;
+  renderFailedDocuments();
+  $("fileInputContainer").innerHTML="";
+  $("countDetected").innerText="0";
+  $("countCompleted").innerText="0";
+  $("countFailed").innerText="0";
+  $("progressFill").style.width="0%";
+  $("downloadBtn").disabled=true;
+  $("startBtn").disabled=false;
+  hideBox("sigDrag");
+  hideBox("initDrag");
+  clearPreview();
+  toggleDocInputMode();
+  setStatus("Ready for a new PDF. Scanning page cleared.");
+  logMessage("Generated output, failed-document report and scanning page cleared. Ready for a new PDF.");
+}
+function clearAllSourceDocuments(){clearDownloadedOutput();$("sigImageInput").value="";setStatus("All source PDFs and generated output cleared.");logMessage("All source PDFs cleared.");}
+/* ---------- Mr AUDIT ASSISTANT: PDF-only local audit scanner ---------- */
+async function extractPdfText(file){
+  requireLibrary("pdfjsLib");
+  const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,pages=[];
+  for(let i=1;i<=pdf.numPages;i++){
+    const page=await pdf.getPage(i),content=await page.getTextContent();
+    pages.push({page:i,text:content.items.map(x=>x.str).join(" ")});
+  }
+  return pages;
+}
+function parseRandAmount(value){
+  let cleaned=String(value).trim().replace(/^R\s*/i,"").replace(/\s/g,"");
+  if(!cleaned)return null;
+  if(cleaned.includes(",")&&cleaned.includes(".")){
+    cleaned=cleaned.replace(/,/g,"");
+  }else if(cleaned.includes(",")){
+    const parts=cleaned.split(",");
+    cleaned=parts[parts.length-1].length===2?parts.slice(0,-1).join("")+"."+parts[parts.length-1]:parts.join("");
+  }
+  const n=Number(cleaned);
+  return Number.isFinite(n)?n:null;
+}
+function formatRand(amount){return `R${Number(amount).toLocaleString("en-ZA",{minimumFractionDigits:2,maximumFractionDigits:2})}`;}
+function getAuditPatterns(){
+  return {
+    amount:/\bR\s?(?:\d{1,3}(?:(?:,|\s)\d{3})+|\d+)(?:[.,]\d{2})?\b/gi,
+    date:/(?:due|expire|expires|expiration|deadline|dated|payment date|renewal date|valid until|valid through|by)\s*:?\s*\d{1,2}[\/\.-]\d{1,2}[\/\.-]\d{2,4}/gi,
+    legal:/(?:penalty|liable|liability|forfeit|breach|indemnif(?:y|ies|ied)|non-refundable|interest|damages|legal action|default|claim)/gi,
+    keywords:/(?:invoice|payment|approval|approved|confidential|urgent|audit|compliance|authorization|purchase order|PO number|student number|account number)/gi,
+    vendor:/(?:vendor|supplier|service provider|contractor|company|customer|client)\s*(?:name|:)?\s*[A-Z][A-Za-z0-9&' ._-]{2,60}/g,
+    terms:/(?:termination|terminate|renewal|renew|notice period|obligation|obligations|shall|must|agreement|contract term|governing law|force majeure|payment terms|delivery terms)/gi
+  };
+}
+function makeContext(text,index,length=180){
+  const start=Math.max(0,index-75),end=Math.min(text.length,index+length);
+  return text.slice(start,end).replace(/\s+/g," ").trim();
+}
+function riskFor(type,amount){
+  if(type==="amount"&&amount>=50000)return "High Risk";
+  if(type==="legal")return "Legal Risk";
+  if(type==="date")return "Due Date Risk";
+  if(type==="amount"&&amount>=10000)return "High Risk";
+  if(type==="vendor"||type==="terms")return "Review";
+  return "Audit Finding";
+}
+async function scanDocuments(){
+  const category=$("aiCategorySelect").value;
+  const threshold=Math.max(0,Number($("aiAmountThreshold").value)||0);
+  const patterns=getAuditPatterns(),alerts=[];
+  for(const file of state.selectedFiles){
+    const pages=await extractPdfText(file);
+    pages.forEach(p=>{
+      const text=p.text||"";
+      const addMatches=(regex,type,title,descriptionBuilder,amountFilter=false)=>{
+        regex.lastIndex=0;
+        let match;
+        while((match=regex.exec(text))!==null){
+          const raw=match[0],amount=type==="amount"?parseRandAmount(raw):null;if(type==="amount"&&!/^\s*R\s?\d/.test(raw))continue;
+          if(amountFilter&&(amount===null||amount<threshold))continue;
+          alerts.push({type,title,description:descriptionBuilder(raw,text,match.index,amount),file:file.name,page:p.page,amount,risk:riskFor(type,amount)});
+          if(match.index===regex.lastIndex)regex.lastIndex++;
+        }
+      };
+      if(category==="all"||category==="amount")
+        addMatches(patterns.amount,"amount","Financial Amount Detected",(raw,text,index,amount)=>`${raw} meets or exceeds the configured amount threshold of ${formatRand(threshold)}. Context: ${makeContext(text,index)}`,true);
+      if(category==="all"||category==="date")
+        addMatches(patterns.date,"date","Due Date / Expiration Clause",(raw,text,index)=>`Date-related clause found: ${raw}. Context: ${makeContext(text,index)}`);
+      if(category==="all"||category==="legal")
+        addMatches(patterns.legal,"legal","Legal Liability / Penalty Term",(raw,text,index)=>`Potential legal-risk term "${raw}" found. Context: ${makeContext(text,index)}`);
+      if(category==="keywords")
+        addMatches(patterns.keywords,"keyword","Audit Keyword / Phrase",(raw,text,index)=>`Keyword or phrase "${raw}" found. Context: ${makeContext(text,index)}`);
+      if(category==="vendor")
+        addMatches(patterns.vendor,"vendor","Vendor / Supplier Reference",(raw,text,index)=>`Possible vendor, supplier or service-provider reference found. Context: ${makeContext(text,index)}`);
+      if(category==="terms")
+        addMatches(patterns.terms,"terms","Contract Term / Obligation",(raw,text,index)=>`Contract term or obligation "${raw}" found. Context: ${makeContext(text,index)}`);
+    });
+  }
+  const unique=[],seen=new Set();
+  for(const item of alerts){
+    const key=`${item.file}|${item.page}|${item.type}|${item.description}`;
+    if(seen.has(key))continue;
+    seen.add(key);unique.push(item);
+  }
+  const box=$("aiResultsBox");
+  if(!unique.length){
+    box.innerHTML=`<div style="color:var(--nebula-green)">✅ No matching findings were found for the selected category${category==="amount"?` at or above ${formatRand(threshold)}`:""}.</div>`;
+    return;
+  }
+  box.innerHTML=unique.map((item,index)=>`
+    <div class="ai-result-item ${escapeHtml(item.type)}">
+      <div class="ai-result-title">${index+1}. ${escapeHtml(item.title)}${item.amount!==null?`<span class="ai-result-amount">${formatRand(item.amount)}</span>`:""}</div>
+      <div class="ai-result-description">${escapeHtml(item.description)}</div>
+      <div class="ai-result-meta"><strong>File:</strong> ${escapeHtml(item.file)} &nbsp; | &nbsp; <strong>Page:</strong> ${escapeHtml(item.page)}
+        <span class="ai-risk-badge ${item.risk==="Audit Finding"?"low":item.risk==="Review"?"medium":""}">${escapeHtml(item.risk)}</span>
+      </div>
+    </div>`).join("");
+}
+async function runAiHighRiskScan(){
+  if(!state.selectedFiles.length)return alert("Please upload PDF document(s) first.");
+  $("aiResultsBox").innerHTML="🔍 Scanning PDFs...";
+  try{await scanDocuments();}catch(e){$("aiResultsBox").innerHTML=`<div style="color:var(--nebula-orange)">Scan failed: ${escapeHtml(e.message)}</div>`;}
+}
+async function executeAiCustomQuery(){
+  const prompt=$("aiCustomPrompt").value.trim().toLowerCase();
+  if(!prompt)return alert("Please enter a search query.");
+  if(!state.selectedFiles.length)return alert("Please upload PDF document(s) first.");
+  $("aiResultsBox").innerHTML="🔍 Searching document text...";
+  try{
+    const results=[];
+    for(const file of state.selectedFiles){
+      const pages=await extractPdfText(file);
+      pages.forEach(p=>{
+        const text=p.text||"",lower=text.toLowerCase();let from=0;
+        while(true){
+          const idx=lower.indexOf(prompt,from);if(idx<0)break;
+          results.push({file:file.name,page:p.page,context:makeContext(text,idx,prompt.length+130)});
+          from=idx+Math.max(1,prompt.length);
+        }
+      });
+    }
+    $("aiResultsBox").innerHTML=results.length
+      ? results.map((x,i)=>`<div class="ai-result-item keyword"><div class="ai-result-title">${i+1}. Custom Query Match</div><div class="ai-result-description">${escapeHtml(x.context)}</div><div class="ai-result-meta"><strong>File:</strong> ${escapeHtml(x.file)} &nbsp; | &nbsp; <strong>Page:</strong> ${escapeHtml(x.page)} <span class="ai-risk-badge low">Match Found</span></div></div>`).join("")
+      : `<div style="color:var(--nebula-green)">No text matching "${escapeHtml(prompt)}" was found.</div>`;
+  }catch(e){$("aiResultsBox").innerHTML=`<div style="color:var(--nebula-orange)">Search failed: ${escapeHtml(e.message)}</div>`;}
+}
+
+/* ---------- signature file ---------- */
+async function loadSignatureFile(file){try{if(!file||!/^image\/(png|jpeg|jpg)$/.test(file.type))throw new Error("Please select a PNG or JPG signature image.");const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Could not read the signature image."));reader.readAsDataURL(file);});const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error("The selected signature image could not be decoded."));image.src=dataUrl;});const canvas=document.createElement("canvas");canvas.width=Math.max(1,img.naturalWidth);canvas.height=Math.max(1,img.naturalHeight);const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0);const data=ctx.getImageData(0,0,canvas.width,canvas.height);for(let i=0;i<data.data.length;i+=4)if(data.data[i]>210&&data.data[i+1]>210&&data.data[i+2]>210)data.data[i+3]=0;ctx.putImageData(data,0,0);const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Could not create transparent signature PNG.")),"image/png"));state.sigBytes=await blob.arrayBuffer();saveSignatureToBrowser();showBox("sigDrag");await repositionBoxes();logMessage(`Signature image loaded: ${file.name}`);}catch(error){state.sigBytes=null;hideBox("sigDrag");logMessage("[SIGNATURE LOAD ERROR] "+(error.message||error));alert(error.message||error);}}
+
+/* ---------- startup ---------- */
+function wireEvents(){$("sigImageInput").addEventListener("change",e=>{const file=e.target.files?.[0];if(file)loadSignatureFile(file);});window.addEventListener("resize",async()=>{if(!state.selectedFiles.length)return;try{await renderPdfPage(state.currentPage);}catch(e){logMessage("[RESIZE ERROR] "+e.message);}});updateAiFilterNote();renderFailedDocuments();loadSavedSignatureFromBrowser();loadSavedInitialsFromBrowser();}
+window.zoomCanvas=zoomCanvas;window.clearDrawCanvas=clearDrawCanvas;window.saveDrawnSignature=saveDrawnSignature;window.clearSignatureOnly=clearSignatureOnly;window.clearInitialsOnly=clearInitialsOnly;window.recenterSignature=recenterSignature;window.recenterInitials=recenterInitials;window.resizeSignatureBox=resizeSignatureBox;window.resizeInitialsBox=resizeInitialsBox;window.updateInitialsLabel=updateInitialsLabel;window.toggleDocInputMode=toggleDocInputMode;window.toggleSigMode=toggleSigMode;window.toggleRuleInputs=toggleRuleInputs;window.toggleAiPanelSize=toggleAiPanelSize;window.clearAiScanResults=clearAiScanResults;window.prevPage=prevPage;window.nextPage=nextPage;window.rotateCurrentPage=rotateCurrentPage;window.resetCurrentPageRotation=resetCurrentPageRotation;window.rotateAllPages=rotateAllPages;window.prevDocument=prevDocument;window.nextDocument=nextDocument;window.placeSignatures=placeSignatures;window.deletePlacement=deletePlacement;window.processBatch=processBatch;window.downloadSignedOutput=downloadSignedOutput;window.clearBatchOutputOnly=clearBatchOutputOnly;window.clearDownloadedOutput=clearDownloadedOutput;window.clearAllSourceDocuments=clearAllSourceDocuments;window.runAiHighRiskScan=runAiHighRiskScan;window.executeAiCustomQuery=executeAiCustomQuery;
+
+(async function init(){try{wireEvents();toggleSigMode();toggleRuleInputs("sig");toggleRuleInputs("init");toggleDocInputMode();logMessage("--- Nebula PDF Batch Signer starting ---");try{await loadBrowserLibraries();}catch(e){logMessage("[LIBRARY LOAD] "+(e.message||e));}const ok=await waitForLibraries();if(ok){state.zip=new window.JSZip();logMessage("PDF libraries loaded successfully.");setStatus("Ready. PDF only — select Single PDF or PDF Batch.");}else setStatus(state.libraryError);}catch(e){state.libraryError=e.message||String(e);logMessage("[STARTUP ERROR] "+state.libraryError);setStatus(state.libraryError);}})();
+</script>
+</body>
+</html>

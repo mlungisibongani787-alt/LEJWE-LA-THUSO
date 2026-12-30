@@ -1,0 +1,46 @@
+BMN NEXUS standalone compatibility report
+========================================
+
+Source archive: BMN-NEXUS (2).zip
+Output archive: BMN-NEXUS-STANDALONE.zip
+
+Changes
+-------
+- Replaced the PDF.js 4.x ES-module dependency with the classic PDF.js 3.11.174
+  browser build, exposed as window.pdfjsLib.
+- Replaced pdf-lib dynamic import with the classic UMD build global window.PDFLib.
+- Replaced Tesseract.js dynamic import with the classic UMD build global
+  window.Tesseract and configured explicit worker/core/language asset URLs.
+- Added classic script tags for PDF.js, pdf-lib, SortableJS, JSZip and
+  Tesseract.js, followed by js/core.js and js/tools.js.
+- Removed ES module script loading and dynamic import() usage from core.js
+  and tools.js.
+- Disabled PDF.js worker use on file:/// to avoid worker-origin CORS failures.
+- Made the All Tools catalogue entries real buttons connected to tool routes.
+- Updated the README for direct file opening and static hosting.
+
+Checks
+------
+PASS — node --check js/core.js (exit 0)
+PASS — node --check js/tools.js (exit 0)
+PASS — no <script type="module"> in index.html
+PASS — no import() calls or ES module imports/exports in core.js or tools.js
+PASS — no missing local src/href file references
+PASS — no duplicate HTML IDs
+PASS — all enabled data-tool buttons map to toolDefinitions
+PASS — no Unavailable / Not implemented labels in index.html
+PASS — Batch Signing SHA-256 matches embedded original:
+       7e7343dceed8c031cf999ef59d6ea189f474ac5726473cbc8e1a3d912c2b9c16
+
+Compatibility limitations
+-------------------------
+- External CDN libraries and OCR language assets still require internet access.
+  A completely offline installation requires local copies of those libraries
+  and language data.
+- PDF.js workers are disabled for file:/// mode; parsing runs on the main thread.
+- Browsers may restrict persistent IndexedDB storage for file:/// URLs. The
+  app falls back to session memory when persistent storage is unavailable.
+- Request e-signatures and AI Assistant require remote services/backend and
+  are intentionally not presented as local-only PDF functions.
+- No headless browser binary was available in this environment, so a real
+  browser file:/// click-through test was not claimed.

@@ -1,0 +1,54 @@
+BMN NEXUS — PDF UPLOAD ROOT-CAUSE FIX
+======================================
+
+Confirmed defect in the uploaded project
+----------------------------------------
+The uploaded js/core.js called `refreshDocuments()` from:
+- rememberFile() after a user selects a PDF;
+- updateDocument() after starring or updating a file;
+- init() after opening IndexedDB;
+- settings workflows that clear or update the library.
+
+However, the uploaded project did not define `refreshDocuments()` anywhere.
+When a PDF was selected, rememberFile() saved the record and then threw
+ReferenceError: refreshDocuments is not defined. openPdfFile() caught the
+error and displayed a failure, so the PDF never proceeded to the PDF.js load.
+This is the direct code-level reason the upload workflow could fail.
+
+Fix applied
+-----------
+1. Implemented refreshDocuments(): reads records from IndexedDB or the memory
+   fallback, rebuilds and sorts the in-memory document list, refreshes Home /
+   Recent / Starred views, and updates storage status.
+2. Adjusted library filtering so clearing recent history removes non-starred
+   items from Recent while retaining starred documents.
+3. Improved file-type error messaging and reset the viewer loading state when
+   an upload fails.
+4. Preserved the earlier startup-order repair: essential controls bind before
+   the optional tools module import.
+5. Kept Batch Signing source unchanged.
+
+Static verification
+-------------------
+- `node --check js/core.js` — PASS.
+- `node --check js/tools.js` — PASS.
+- `refreshDocuments()` declaration exists — PASS.
+- Calls to refreshDocuments() now resolve to the declared function — PASS.
+- No duplicate HTML IDs — PASS.
+- All buttons have explicit type attributes — PASS.
+- Batch Signing SHA-256 unchanged:
+  7e7343dceed8c031cf999ef59d6ea189f474ac5726473cbc8e1a3d912c2b9c16
+
+Browser verification
+--------------------
+A Chromium end-to-end upload test was attempted, but the execution environment
+blocked browser navigation to the local test server with
+ERR_BLOCKED_BY_ADMINISTRATOR. Therefore the repair is confirmed by source
+inspection and static checks, but not by a completed browser upload test in
+this environment. After extracting, run Start-BMN-NEXUS.bat and test with a
+small, non-sensitive PDF.
+
+Known scope
+-----------
+This repair targets the confirmed PDF upload failure. It does not implement
+all of the specialist tools listed as unavailable in the navigation.

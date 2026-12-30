@@ -1,0 +1,57 @@
+BMN NEXUS — PHASE 1 DELIVERY REPORT
+
+Scope
+- Core Phase 1 repairs requested in the approved instructions.
+- Added js/editor.js to connect the existing visual PDF editor interface.
+- tools/batch-signing/batch-signing.html was not edited.
+
+Implemented in source
+1. Corrected All Tools card title, icon, description and data-tool mapping. Request e-signatures is disabled as in the sidebar. Added a real Action Wizard card.
+2. Rebuilt the All Tools markup with balanced button tags and no mismatched article/button closing tags.
+3. Added tool-specific hashes: #/tool/<tool-id>. Refresh and browser history restore the tool route. Tool sidebar entry receives active state.
+4. Connected Edit PDF to #visualEditor, PDF.js rendering, page selector, overlay, pointer tools, object selection/movement/resizing, text styling, undo/redo/delete and Save PDF export.
+5. Fixed OCR and text-export newline escaping.
+6. Fixed Create PDF text pagination and wrapping; page variable is updated when a new page is created.
+7. Removed the global capture-phase event.detail > 1 click blocker from bindNavigation().
+8. Routed file drops to the active tool's file input when the file type matches.
+9. Corrected misleading Create PDF, Combine files and Protect PDF descriptions in the All Tools catalogue.
+10. Extended global search to filter tool cards as well as render matching files.
+
+Visual editor controls implemented
+- Select, Add text, Pen, Highlight, Rectangle, Circle, Line, Arrow, Whiteout, Add image.
+- Delete, Undo, Redo, Save PDF.
+- Text, font, size, bold, italic, underline, alignment, colour and stroke controls.
+- Page selection with separate per-page object collections.
+- PDF export creates a new downloaded file; the selected original is not overwritten.
+
+Checks actually performed
+- node --check js/core.js: passed.
+- node --check js/tools.js: passed.
+- node --check js/editor.js: passed.
+- All Tools markup count check: 20 opening buttons and 20 closing buttons; no article tags in the card catalogue.
+- Confirmed visual editor script inclusion and required editor controls in index.html.
+- Confirmed no event.detail / stopImmediatePropagation click blocker remains in js/core.js.
+- Confirmed batch signer SHA-256 matches the source ZIP exactly: e491818c252a4ede5ce767e71ac35cb49a5c89388e7e1bd9e4a66e9b4df5c42b.
+
+Browser testing
+NOT BROWSER-TESTED. A headless Chromium run was attempted, but the environment blocked navigation with ERR_BLOCKED_BY_ADMINISTRATOR for both file:// and local HTTP. Therefore actual canvas interaction, image upload, undo/redo, page switching and exported PDF rendering have not been verified in a browser here.
+
+Known work remaining / not claimed complete
+- Existing PDF text is not directly editable; the editor adds overlays. Cover-and-replace and its security warning remain to be built.
+- Visual signing, dated stamps, comments and redaction are not yet migrated to the visual canvas; the other tools retain their existing workflows in this delivery.
+- Export alignment for all rotated-page edge cases has not been browser-verified.
+- Full visual page thumbnail management, form creation/detection, searchable-PDF OCR, Word/Excel/PowerPoint conversion, visual comparison, batch workflows and the full Phase 2/3/4/5 feature set remain future work.
+- No secure server features were added.
+
+Manual test steps
+1. Open index.html or host the folder as static files. Internet is required for the pinned CDN libraries.
+2. Open All tools > Edit PDF. Choose a multi-page PDF.
+3. Confirm the PDF page appears and the page selector contains all pages. Change pages and return; objects should remain on their original pages.
+4. Choose Add text, edit the Text/Font/Size/Colour controls and click the page. Select the object and test bold, italic, underline and alignment.
+5. Choose Pen, Highlight, Rectangle, Circle, Line, Arrow and Whiteout; drag each on the page.
+6. Choose Add image and select a PNG or JPEG; move and resize it.
+7. Select an object and drag it. Drag its lower-right handle to resize. Test Delete, Undo and Redo.
+8. Click Save PDF. Open the downloaded -BMN-Edited.pdf in a separate PDF reader and inspect each edited page, including rotated pages.
+9. Test rapid clicks on viewer Next page and Zoom; they should no longer be suppressed by the global click blocker.
+10. Open a tool, drop a matching file onto its page, and confirm it populates that tool rather than opening the viewer.
+11. Open Batch Signing and verify its Back to Dashboard navigation. The file was preserved byte-for-byte in this delivery.

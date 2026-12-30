@@ -1,0 +1,79 @@
+BMN NEXUS — BUILD AND REGRESSION TEST REPORT
+============================================
+
+Build scope
+-----------
+Added a dedicated PDF operation workspace and a Vanilla JavaScript module
+using pdf-lib 1.17.1 from jsDelivr. Kept the existing project architecture.
+
+Automated/static checks performed
+---------------------------------
+PASS — `node --check js/core.js`
+PASS — `node --check js/tools.js`
+PASS — no duplicate HTML element IDs found.
+PASS — all HTML buttons have explicit type attributes.
+PASS — original Batch Signing HTML SHA-256 matches the preserved baseline:
+       7e7343dceed8c031cf999ef59d6ea189f474ac5726473cbc8e1a3d912c2b9c16
+PASS — operation module has explicit validation for missing files, page
+       ranges, page ordering, rotations and Bates settings.
+PASS — output is created as a new PDF; source files are not overwritten.
+
+Browser/manual testing status
+-----------------------------
+NOT RUN in this environment. A browser executable was not available for
+end-to-end UI testing. The static checks above do not prove that browser
+rendering, CDN loading, IndexedDB persistence, printing or all PDF edge cases
+work on every target browser.
+
+Recommended acceptance tests
+----------------------------
+1. Serve the folder over localhost and open the home page.
+2. Open a normal PDF; verify thumbnails, page navigation, zoom, fit width,
+   rotate view, search, print and download.
+3. Star a PDF, refresh, reopen it from Starred and Recent.
+4. Combine two PDFs; verify page count and page order in another PDF reader.
+5. Create a PDF from text, then create one from one or more JPG/PNG images.
+6. Organize pages: extract 1,3; delete page 2; rotate 90; reorder 3,1,2.
+7. Add a watermark; add header/footer/page numbers; add Bates identifiers.
+8. Download each output and open it in an independent PDF reader.
+9. Save an output in the local workspace and reopen it after refresh.
+10. Open Batch Signing and verify its workflow. Its source file hash must
+    remain the baseline hash shown above.
+
+Known limits
+------------
+- Password-protected, encrypted, malformed or unusual PDFs may fail to load
+  or save with the browser PDF libraries.
+- The tool workspace depends on CDN availability unless the libraries are
+  hosted locally.
+- No browser end-to-end test, cross-browser test, accessibility audit,
+  penetration test or full PDF conformance test has been completed.
+- The advanced features listed in README.txt are not implemented in this
+  build and must not be represented as working.
+
+Additional verification performed for this delivery
+---------------------------------------------------
+PASS — JavaScript syntax checked with Node.js for js/core.js and js/tools.js.
+PASS — required stylesheet and script paths exist.
+PASS — original Batch Signing SHA-256 verified against the preserved baseline.
+NOT RUN — real-browser end-to-end tests; this environment does not provide a
+         confirmed browser session. Do not interpret static checks as proof of
+         all browser behaviours.
+
+
+Tool workspace update
+---------------------
+PASS — all enabled data-tool navigation routes have matching tool definitions.
+PASS — no "Unavailable" badges remain in the sidebar.
+PASS — request e-signatures and AI Assistant are explicitly labelled "Service required".
+PASS — JavaScript syntax checks pass for js/core.js and js/tools.js.
+PASS — no duplicate HTML IDs or missing local HTML asset references.
+PASS — Batch Signing SHA-256 remains:
+       7e7343dceed8c031cf999ef59d6ea189f474ac5726473cbc8e1a3d912c2b9c16
+
+Not run
+-------
+Real-browser end-to-end operation tests and independent PDF-reader output
+validation were not run in this environment. OCR requires CDN access and
+Tesseract language-data download. Password encryption is not implemented:
+the Protect PDF tool clearly refuses to create a falsely protected PDF.

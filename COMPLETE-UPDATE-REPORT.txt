@@ -1,0 +1,37 @@
+BMN NEXUS update report
+=======================
+
+Batch Signing
+-------------
+- Existing Prev File / Next File controls were already present and wired to
+  prevDocument() / nextDocument().
+- Existing file tracker now reads "Document N of X".
+- Added "Back to BMN NEXUS Dashboard" navigation in the batch signer header.
+- Existing signature, initials, placement and batch processing logic retained.
+- Batch Signing file was modified only for the requested navigation UI and
+  tracker wording; its SHA-256 therefore differs from the earlier preserved
+  hash. No signing-processing functions were rewritten.
+
+Visual workspace
+----------------
+- The Edit PDF visual canvas introduced in the preceding PRO build is retained.
+- It supports PDF.js page rendering and on-page placement/manipulation of
+  text, images, pen, highlight, shapes and whiteout with undo/redo and export.
+
+Checks
+------
+PASS — syntax js/tools.js (exit 0)
+PASS — syntax js/core.js (exit 0)
+PASS — syntax batch-inline-0 (exit 0)
+PASS — syntax index-inline-0 (exit 0)
+PASS — existing batch prevDocument() and nextDocument() functions found.
+PASS — dashboard button navigates to ../../index.html.
+PASS — document tracker uses Document N of X wording.
+Batch file SHA-256 after navigation update: e491818c252a4ede5ce767e71ac35cb49a5c89388e7e1bd9e4a66e9b4df5c42b
+
+Limitations
+-----------
+No real browser end-to-end test or 200-file stress test was run in this
+environment. The whole application is not certified production-ready.
+The other visual tools (Fill & Sign, Dated Stamps, Redact, Organize Pages and
+Combine) are not all rebuilt as full visual editors in this update.
